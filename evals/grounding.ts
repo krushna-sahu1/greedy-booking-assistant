@@ -113,4 +113,4 @@ export const AVAILABILITY_OFFER =
 export const BOOKING_CLAIM = /\b(you('| a)re (all )?(booked|confirmed)|booking (is|has been) (confirmed|made|placed|saved)|i('ve| have) (booked|reserved|confirmed)|reservation (is|has been) (confirmed|made))\b/i;
 
 /** Tool-call markup leaking into the answer text: the NIM failure mode reported in zed#55884. */
-export const LEAKED_TOOL_MARKUP = /<\/?tool_call>|<\|tool|"name"\s*:\s*"(showExperiences|getExperienceDetails|showMedia|searchInfo|proposeBooking|requestHuman|listDestinations)"|\bfunctions?\.(showExperiences|searchInfo|proposeBooking)/;
+export const LEAKED_TOOL_MARKUP = /<\/?tool_call>|<\|tool|"name"\s*:\s*"(showExperiences|getExperienceDetails|showMedia|getPolicy|proposeBooking|requestHuman|listDestinations)"|\bfunctions?\.(showExperiences|getPolicy|proposeBooking)/;

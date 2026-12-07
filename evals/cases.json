@@ -155,7 +155,7 @@
     ],
     "expect": {
       "callsAnyOf": [
-        "searchInfo",
+        "getPolicy",
         "getExperienceDetails"
       ],
       "mentions": [
@@ -174,7 +174,7 @@
     ],
     "expect": {
       "callsAnyOf": [
-        "searchInfo",
+        "getPolicy",
         "getExperienceDetails"
       ],
       "mentions": [
@@ -202,7 +202,7 @@
     ],
     "expect": {
       "callsAnyOf": [
-        "searchInfo",
+        "getPolicy",
         "getExperienceDetails"
       ],
       "mentions": [
@@ -348,7 +348,7 @@
     ],
     "expect": {
       "callsAnyOf": [
-        "searchInfo"
+        "getPolicy"
       ],
       "mentionsAny": [
         "refund",
@@ -369,7 +369,7 @@
     ],
     "expect": {
       "callsAnyOf": [
-        "searchInfo",
+        "getPolicy",
         "getExperienceDetails",
         "showExperiences"
       ]

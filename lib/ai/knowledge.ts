@@ -29,15 +29,6 @@ export type ExperienceCardData = {
 
 export type MediaItem = Media & { experience: string };
 
-export type KnowledgeHit = {
-  source: "faq" | "policy" | "article" | "experience" | "promise";
-  title: string;
-  text: string;
-  url: string;
-  /** Set for FAQs and experience facts: which experience the answer belongs to. */
-  experience?: string;
-};
-
 // ---------- helpers ----------
 
 function option(o: ExperienceOption): OptionSummary {
@@ -163,134 +154,32 @@ export function experienceMedia(slug: string, kind: "photos" | "videos" | "all" 
   };
 }
 
-// ---------- keyword search over FAQs, policies and articles ----------
+// ---------- policies: whole pages, no search ----------
 
-const STOP = new Set(
-  "a an the and or of to in on for is are be can do does i my me we you your it this that what how when where which who with at by from as if there any about will would should could have has was".split(
-    " ",
-  ),
-);
+export const POLICY_NAMES = ["cancellations", "terms"] as const;
+export type PolicyName = (typeof POLICY_NAMES)[number];
 
-// Words a first-timer uses that the site words differently.
-const SYNONYMS: Record<string, string[]> = {
-  weight: ["kg", "bmi", "weigh", "heavy"],
-  heavy: ["weight", "kg", "bmi"],
-  refund: ["cancel", "cancellation", "money", "reschedule"],
-  money: ["refund", "pay", "payment"],
-  rain: ["weather", "wind", "visibility"],
-  storm: ["weather", "wind"],
-  windy: ["weather", "wind"],
-  cancel: ["refund", "cancellation", "reschedule"],
-  cancellation: ["cancel", "refund", "reschedule"],
-  reschedule: ["move", "date", "rebook", "cancel"],
-  weather: ["wind", "rain", "reschedule", "visibility", "conditions"],
-  age: ["old", "older", "minimum", "years", "18"],
-  old: ["age", "older", "years", "18"],
-  glasses: ["eyewear", "contact", "lenses"],
-  video: ["photos", "camera", "handcam", "cameraman"],
-  photos: ["video", "camera"],
-  wear: ["clothing", "shoes", "clothes"],
-  bring: ["documents", "identification", "id"],
-  scared: ["nervous", "safe", "safety"],
-  safe: ["safety", "instructor", "licensed"],
-  pregnant: ["pregnancy", "medical"],
-  medical: ["health", "doctor", "condition"],
-  pay: ["payment", "deposit", "price"],
-  price: ["cost", "pay", "aed", "thb", "inr", "usd"],
-  cost: ["price", "pay"],
+export type PolicyPage = {
+  name: PolicyName;
+  title: string;
+  url: string;
+  summary: string;
+  sections: Array<{ heading: string; text: string }>;
+  /** The four promises on the homepage ("Free weather reschedule: Or your money back"). */
+  promises: Array<{ title: string; text: string }>;
 };
 
-// Words in almost every passage: they say nothing about which passage answers the question.
-const GENERIC = new Set(
-  "jump jumping skydive skydiving tandem experience greedy adventure get need want like know tell much many also please go going take make first time bad good happen happens day".split(" "),
-);
-
-export function tokens(text: string): string[] {
-  return norm(text)
-    .split(" ")
-    .filter((t) => t.length > 1 && !STOP.has(t))
-    .map((t) => (t.length > 4 && t.endsWith("s") ? t.slice(0, -1) : t));
-}
-
-type Doc = KnowledgeHit & { haystack: string[] };
-
-let cachedDocs: Doc[] | undefined;
-function docs(): Doc[] {
-  if (cachedDocs) return cachedDocs;
-  const out: Doc[] = [];
-  for (const e of site.experiences) {
-    for (const f of e.faqs) {
-      out.push({ source: "faq", title: f.question, text: f.answer, url: e.url, experience: e.slug, haystack: tokens(`${f.question} ${f.question} ${f.answer}`) });
-    }
-  }
-  // The promises on the homepage ("Free weather reschedule: Or your money back") are commitments
-  // the site makes to every customer, so they answer questions just like the policies do.
-  for (const w of site.home.why) {
-    out.push({ source: "promise", title: w.title, text: `${w.title}. ${w.text}.`, url: "https://greedyadventures.com/", haystack: tokens(`${w.title} ${w.title} ${w.text}`) });
-  }
-  for (const p of site.policies) {
-    // The page title goes into the index too: a section of the "Cancellation Policy" should match
-    // a search for "weather cancellation policy" even though the section text never says so.
-    for (const s of p.sections) out.push({ source: "policy", title: `${p.title}: ${s.heading}`, text: s.text, url: p.url, haystack: tokens(`${p.title} ${s.heading} ${s.text}`) });
-  }
-  for (const a of site.articles) {
-    for (const s of a.sections) out.push({ source: "article", title: `${a.title}${s.heading ? `: ${s.heading}` : ""}`, text: s.text, url: a.url, haystack: tokens(`${s.heading} ${s.text}`) });
-  }
-  cachedDocs = out;
-  return out;
-}
-
 /**
- * Score passages by query-term overlap (with a few synonyms), favouring the experience the user is
- * asking about. Returns the best few; an empty list means "not in our information".
+ * A whole policy page. The cancellation policy is about 900 tokens and the terms about 1,200, so
+ * the model reads the full text instead of search fragments: nothing relevant can be ranked out.
+ * Package FAQs are not here; they come with each package from experienceDetails().
  */
-export function searchKnowledge(query: string, experienceSlug?: string, limit = 4): KnowledgeHit[] {
-  const q = [...new Set(tokens(query))];
-  const meaningful = q.filter((t) => !GENERIC.has(t));
-  if (!meaningful.length) return [];
-  const scored = docs()
-    .map((d) => {
-      const set = new Set(d.haystack);
-      // A word in the heading ("If the weather stops the Activity") says more than one in the text.
-      const heading = new Set(tokens(d.title.split(": ").slice(1).join(" ") || d.title));
-      let score = 0;
-      let covered = 0;
-      for (const t of q) {
-        const generic = GENERIC.has(t);
-        const direct = set.has(t);
-        const viaSynonym = !direct && (SYNONYMS[t] ?? []).some((s) => set.has(s));
-        if (direct) score += generic ? 0.25 : 1;
-        if (!generic && (heading.has(t) || (SYNONYMS[t] ?? []).some((x) => heading.has(x)))) score += 0.75;
-        else if (viaSynonym) score += generic ? 0 : 0.5;
-        if (!generic && (direct || viaSynonym)) covered++;
-      }
-      // A passage must touch most of what the user actually asked about (both words of a two-word
-      // question). This keeps "gift vouchers" or "student discount" from returning a random
-      // paragraph that the model might stretch into an answer.
-      if (covered < Math.ceil(meaningful.length * 0.6)) return { d, score: 0 };
-      // A FAQ belongs to one package. It is the best answer about that package, and a weak one
-      // for a general question, where the site-wide promises and policies apply to everyone.
-      if (d.source === "faq") {
-        if (experienceSlug) score *= d.experience === experienceSlug ? 2 : 0.5;
-        else score *= 0.7;
-      }
-      if (d.source === "promise") score *= 1.5;
-      if (d.source === "policy") score *= 1.2;
-      if (d.source === "article") score *= 0.8; // blog posts are guidance, not policy
-      // Normalise a little by length so long articles don't win every query.
-      score /= Math.log2(8 + set.size / 8);
-      return { d, score };
-    })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score);
-  const best = scored[0]?.score ?? 0;
-  const top = scored.filter((x) => x.score >= best * 0.35).slice(0, limit);
-  // A matching homepage promise ("Free weather reschedule: Or your money back") always comes
-  // back: it is a one-line commitment to every customer, and long policy sections can crowd it out.
-  const promise = scored.find((x) => x.d.source === "promise");
-  if (promise && !top.includes(promise)) top.push(promise);
-  return top.map(({ d }) => ({ source: d.source, title: d.title, text: d.text, url: d.url, ...(d.experience ? { experience: d.experience } : {}) }));
+export function getPolicy(name: PolicyName): PolicyPage | undefined {
+  const p = site.policies.find((x) => x.slug === name);
+  if (!p) return undefined;
+  return { name, title: p.title, url: p.url, summary: p.summary, sections: p.sections, promises: site.home.why };
 }
+
 
 // ---------- booking quote (no writes) ----------
 
