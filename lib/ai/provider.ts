@@ -7,8 +7,18 @@ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
  */
 export const NIM_BASE_URL = "https://integrate.api.nvidia.com/v1";
 
-/** Candidates from the bake-off (evals/bakeoff.ts). The first is the default. */
-export const CANDIDATE_MODELS = ["z-ai/glm-5.3-flash", "deepseek-ai/deepseek-v4-pro", "openai/gpt-oss-120b"] as const;
+/**
+ * Bake-off candidates (evals/bakeoff.ts). Chosen 2026-12-08 from the live catalogue
+ * (npm run check:model -- --list): the models that answered a tool call. deepseek-v4-pro and
+ * gpt-oss-120b, picked from docs pages, had been retired (410 Gone). The first is the default.
+ */
+export const CANDIDATE_MODELS = [
+  "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "nvidia/nemotron-3-ultra-550b-a55b",
+  "minimaxai/minimax-m3.1-flash",
+  "z-ai/glm-5.3-flash",
+] as const;
 
 export class ModelNotConfiguredError extends Error {
   constructor() {
