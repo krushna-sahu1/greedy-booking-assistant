@@ -1,15 +1,14 @@
 import { io } from "next/cache";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { experienceMedia, findExperiences, prepareBookingQuote, todayISO } from "@/lib/ai/knowledge";
 import { CardGallery } from "./CardGallery";
 
 /**
  * Dev-only: every chat card rendered with real data from site.json, no model needed.
- * Used by /design-check and to review the cards on mobile. Returns 404 in production.
+ * Used by /design-check and to review the cards on mobile. The .dev.tsx extension keeps it out
+ * of production builds entirely (see pageExtensions in next.config.ts).
  */
 export default function CardsPreview() {
-  if (process.env.NODE_ENV !== "development") notFound();
   return (
     <Suspense fallback={null}>
       <Cards />
