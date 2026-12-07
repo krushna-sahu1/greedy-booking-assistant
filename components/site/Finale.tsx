@@ -6,7 +6,7 @@ export function Finale() {
   const image = site.home.finaleImage;
   return (
     <section className="finale" id="contact">
-      {image && <Image className="finale-bg" src={image.url} alt="" width={900} height={600} sizes="60vw" />}
+      {image && <Image className="finale-bg" src={image.url} alt="" fill sizes="100vw" />}
       <div className="wrap finale-cta">
         <h2>
           Nervous? Good.
@@ -14,7 +14,7 @@ export function Finale() {
           Ask away.
         </h2>
         <p>The questions first-timers ask most. Anything else, leave your number and a real person calls you back.</p>
-        <OpenChatButton className="btn btn-dark btn-wa">Ask us anything</OpenChatButton>
+        <OpenChatButton className="btn btn-white btn-wa">Ask us anything</OpenChatButton>
       </div>
     </section>
   );

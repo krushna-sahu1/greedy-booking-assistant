@@ -1,8 +1,8 @@
 /*
   Homepage styles, re-authored from greedyadventures.com's stylesheet (class names kept so values
   can be compared side by side with /design-check). Tokens live in globals.css.
-  Their photo scrims (hero, places, reels) and the closing sky section are kept so this still
-  looks like their homepage; see docs/DECISIONS.md #7. Nothing we add (chat) uses gradients.
+  No gradients anywhere: where their site fades a photo (hero, places, reels, the sky section)
+  we use a flat dark overlay instead, so text stays readable. See docs/DECISIONS.md #7.
 */
 
 .wrap { width: 100%; max-width: calc(var(--wrap) + 48px); margin: 0 auto; padding: 0 24px; }
@@ -28,7 +28,7 @@
   height: 100svh; min-height: 620px; color: #fff; background: #2f6fc4;
 }
 .hero-bg { position: absolute; top: -10%; left: 0; width: 100%; height: 124%; object-fit: cover; object-position: 50% 0%; }
-.hero-shade { position: absolute; inset: 0; background: linear-gradient(#06183c61 0%, #06183c00 26%); }
+.hero-shade { position: absolute; inset: 0; background: #0a0f1a40; }
 .nav { position: relative; z-index: 3; flex: none; display: flex; align-items: center; height: 80px; padding: 0 64px; }
 .brand { display: inline-flex; align-items: center; }
 .brand img, .brand-dark img { display: block; width: auto; height: 38px; }
@@ -94,7 +94,7 @@
 }
 .place-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
 .place:hover .place-img { transform: scale(1.05); }
-.place::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#060a1200 42%, #060a12b8 70%, #060a12f5 100%); }
+.place::after { content: ""; position: absolute; inset: 0; z-index: -1; background: #060a1280; }
 .place-body { position: absolute; left: 14px; right: 14px; bottom: 14px; text-align: center; }
 .place-flag { display: block; width: 20px; height: 20px; margin: 0 auto 10px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px #ffffffb3; }
 .place-name { font-size: 13px; font-weight: 600; line-height: 1.3; letter-spacing: .16em; text-transform: uppercase; }
@@ -163,7 +163,7 @@
 .reels { gap: var(--gap); margin-top: var(--head-gap); outline-offset: 4px; scroll-snap-type: x proximity; grid-auto-columns: calc((100% - 5 * var(--gap)) / 6); }
 .reel-card { position: relative; overflow: hidden; margin: 0; aspect-ratio: 9 / 16; border-radius: 16px; background: var(--navy); color: #fff; scroll-snap-align: start; cursor: pointer; }
 .reel-card video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.reel-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0000 54%, #00000059 74%, #000000b8 100%); }
+.reel-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: #00000052; }
 .reel-loc {
   position: absolute; z-index: 1; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 7px; height: 26px;
   padding: 0 10px 0 5px; border-radius: 999px; background: #0f0f0f61; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
@@ -191,16 +191,12 @@
 @media (hover: hover) { .story-link:hover h3 { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
 
 /* ---------- finale ---------- */
-.finale { position: relative; isolation: isolate; overflow: hidden; margin-top: 104px; background: linear-gradient(#4d94e2 0%, #86b9ee 34%, #cfe1f4 56%, #f4f6f9 70% 100%); }
-.finale-bg {
-  position: absolute; top: 0; right: 0; z-index: -1; width: 60%; max-width: 900px; height: 600px; object-fit: cover; object-position: 50% 32%;
-  -webkit-mask-image: linear-gradient(90deg, #0000 0%, #000 48%), linear-gradient(#000 55%, #0000 96%);
-  mask-image: linear-gradient(90deg, #0000 0%, #000 48%), linear-gradient(#000 55%, #0000 96%);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
-}
+.finale { position: relative; isolation: isolate; overflow: hidden; margin-top: 104px; background: var(--navy); color: #fff; }
+.finale-bg { z-index: -2; object-fit: cover; object-position: 50% 32%; }
+.finale::after { content: ""; position: absolute; inset: 0; z-index: -1; background: #0a0a0a80; }
 .finale-cta { height: 600px; padding-top: 96px; }
-.finale-cta h2 { font-family: var(--font-display); text-transform: uppercase; font-weight: 400; line-height: 1; letter-spacing: .015em; font-size: 88px; color: var(--ink); }
-.finale-cta p { max-width: 36ch; margin-top: 16px; font-size: 18px; line-height: 24px; color: #2f3640; }
+.finale-cta h2 { font-family: var(--font-display); text-transform: uppercase; font-weight: 400; line-height: 1; letter-spacing: .015em; font-size: 88px; color: #fff; text-shadow: 0 2px 24px #0000004d; }
+.finale-cta p { max-width: 36ch; margin-top: 16px; font-size: 18px; line-height: 24px; color: #ffffffeb; }
 .btn-wa { margin-top: 24px; }
 
 /* ---------- footer ---------- */
@@ -233,7 +229,6 @@
   .why-block { margin-top: 72px; }
   .h2, .places-head h2 { font-size: 46px; }
   .finale-cta h2 { font-size: 64px; }
-  .finale-bg { opacity: .9; width: 75%; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
   .places { grid-auto-columns: calc((100% - 3 * var(--gap)) / 4); }
@@ -268,6 +263,5 @@
   .story h3 { font-size: 16px; }
   .finale-cta { height: 520px; padding-top: 64px; }
   .finale-cta h2 { font-size: 56px; }
-  .finale-bg { width: 100%; height: 520px; opacity: .55; }
   .footer-bottom { flex-direction: column; gap: 12px; }
 }
