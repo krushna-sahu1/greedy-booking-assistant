@@ -33,7 +33,8 @@ Plain `@supabase/supabase-js` with the `sb_secret_` key in a server-only module;
 `anon`/`authenticated` grants revoked, so the browser can't write. `@supabase/ssr` is not needed
 since there is no login.
 **Risk:** free projects pause after 1 week of inactivity, which would break the live link while
-it is being reviewed. Mitigation: a Vercel cron that runs a tiny query every few days.
+it is being reviewed. Mitigation: a Vercel cron that runs a tiny query once a day (06:00 UTC, within the hour). Daily is the most
+Vercel Hobby allows; a more frequent expression fails the deployment (checked in Vercel docs 2026-12-08).
 
 Created 2026-12-07 as `greedy-booking-assistant` in ap-south-1 (same region as my other
 projects), $0/month. Tables `bookings` and `callback_requests`, RLS on with no policies and no
@@ -51,14 +52,14 @@ The `UserPromptSubmit` hook catches prompts from now on. Earlier ones come from 
 session JSONL. Its format is internal and undocumented ("changes between versions"), so the
 backfill script was checked against the current files and is a one-time tool.
 
-## 7. Theme taken from their CSS, minus the banned colours
+## 7. Theme taken from their CSS, minus the banned colours and gradients
 Tokens come from their stylesheet, not a screenshot guess: `--ink #111`, `--line #e7e7e7`,
 `--ga-muted #6b6b6b`, navy cards `#0e1726`, League Gothic uppercase display, 46px pill buttons.
 Their site itself uses orange (`#f26b2d`) and violet (`#7c5cf0`) icon accents and gradients (sky
-section, photo scrims). The brief bans orange, violet and gradients, so: our own UI (widget, chat
-cards) uses none of them, and the "Why" icon tiles use only their sky and mint accents. The
-homepage copy keeps their photo scrims so it still looks like their homepage.
-**Open question for the user:** keep or flatten those homepage scrims.
+section, photo scrims). The brief bans all three, so none appear anywhere: the "Why" tiles use
+only their sky and mint accents, and every photo fade is a flat dark overlay (hero 25%, cards
+50%, reels 32%, closing section 50% over the full photo with white text). Decided with the user
+on 2026-12-08 after first keeping their scrims; checked in the browser: 0 computed gradients.
 
 ## 8. Homepage copy shows package-page prices
 The live homepage cards show lower "From" prices than the package pages (Nepal US$400 vs $750,

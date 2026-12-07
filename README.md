@@ -39,8 +39,9 @@ user ─▶ chat widget ─▶ /api/chat ─▶ model ─▶ tools (read-only lo
   system prompt lists experience ids but no prices, so every fact has to come from a tool result.
   FAQ search returns nothing for questions the site doesn't answer, and the prompt says to say so
   and offer a person.
-- **Nothing is saved until the user confirms.** The model can only show a booking card.
-  `/api/bookings` is called by the Confirm button, and it re-reads the option and price from
+- **Nothing is saved until the user sends it, and it is a request.** The model can only show a
+  booking request card, which asks for a WhatsApp number and says the team confirms the date on
+  WhatsApp. `/api/bookings` is called by the Send button, and it re-reads the option and price from
   `site.json`; a price sent by the browser is ignored.
 - **When unsure, a human.** `requestHuman` shows a call-back form. Model errors and rate limits
   show a friendly message with the same form.
@@ -64,7 +65,8 @@ articles fit in one file. Plain keyword search with synonyms is enough, and ever
 traced to a field.
 
 **Database: Supabase**, written only from the server with the secret key; RLS on, no browser
-grants. A Vercel cron keeps the free project from pausing.
+grants. A daily Vercel cron (the Hobby plan maximum) keeps the free project from pausing; it
+needs `CRON_SECRET` set in Vercel.
 
 ## Data notes
 
@@ -80,5 +82,9 @@ package page is treated as the source of truth. The Terms (18+ for tandem) and t
   team confirms on WhatsApp, as on their site.
 - Payments and booking management (their site takes payment at the dropzone).
 - Conversation history is not stored; a refresh starts a new chat.
-- Rate limiting is per server instance (in memory), not global.
+- **Rate limiting is in memory, per server instance.** `lib/rate-limit.ts` caps each IP (20 chat
+  requests a minute, 5 bookings or call-backs per 10 minutes) to protect the free model credits,
+  but on Vercel every function instance keeps its own counts and they reset on cold starts, so a
+  determined client can exceed it. A shared store (e.g. Upstash Redis or a Supabase table) would
+  make it global.
 - Only the homepage is copied; other links go to the real site.
