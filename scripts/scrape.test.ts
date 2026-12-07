@@ -10,6 +10,7 @@ import {
   resolveStreamedBoundaries,
   slugify,
   textOf,
+  videoLabel,
 } from "./scrape";
 
 // Regressions found by the data-verifier agent on 2026-12-07.
@@ -77,6 +78,13 @@ describe("mediaUrl", () => {
   });
   it("makes relative paths absolute", () => {
     expect(mediaUrl("/media/reels/x.jpg")).toBe("https://greedyadventures.com/media/reels/x.jpg");
+  });
+});
+
+describe("videoLabel", () => {
+  it("drops the CMS placeholder suffix", () => {
+    expect(videoLabel("Sea View Tandem Skydive – Pattaya — hero video")).toBe("Sea View Tandem Skydive – Pattaya");
+    expect(videoLabel("A tandem pair leaving the jump plane")).toBe("A tandem pair leaving the jump plane");
   });
 });
 

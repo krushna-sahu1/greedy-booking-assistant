@@ -106,6 +106,11 @@ export function parseMoney(text: string): Money {
   throw new Error(`Unrecognised price "${display}"`);
 }
 
+/** Video labels from their CMS, minus its placeholder suffix ("Sea View Tandem Skydive – Pattaya — hero video"). */
+export function videoLabel(label: string | undefined): string {
+  return clean(label).replace(/\s*[—–-]\s*hero video$/i, "");
+}
+
 export function slugify(s: string): string {
   return s
     .toLowerCase()
@@ -131,7 +136,7 @@ function video($: Doc, el: AnyNode | undefined, caption?: string): Media | undef
   return {
     kind: "video",
     url,
-    alt: clean($el.attr("aria-label")),
+    alt: videoLabel($el.attr("aria-label")),
     ...(poster ? { poster } : {}),
     ...(caption ? { caption } : {}),
   };
