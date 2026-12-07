@@ -1,4 +1,4 @@
-import { APICallError, RetryError } from "ai";
+import { APICallError, NoOutputGeneratedError, RetryError, StreamProviderError } from "ai";
 import { ModelNotConfiguredError } from "./provider";
 
 /**
@@ -38,6 +38,8 @@ export function classifyError(error: unknown): ChatErrorCode {
       if (status >= 500 || status === 404 || status === 410) return "model_unavailable";
     }
   }
+  // The free endpoint sometimes drops a stream mid-answer; that is the provider, not us.
+  if (all.some((e) => StreamProviderError.isInstance(e) || NoOutputGeneratedError.isInstance(e))) return "model_unavailable";
   for (const e of all) {
     if (e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError" || /timed? ?out/i.test(e.message))) return "timeout";
     if (e instanceof Error && /ECONNRESET|ENOTFOUND|ECONNREFUSED|fetch failed|socket/i.test(e.message)) return "model_unavailable";

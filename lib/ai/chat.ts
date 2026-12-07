@@ -31,6 +31,9 @@ export async function runChat({ messages, confirmed = [], model = modelId(), now
     temperature: 0.2,
     maxOutputTokens: 1200,
     maxRetries: 1,
+    // Retry a step once if the provider fails mid-stream (seen on the live site): completed tool
+    // results are kept, only the failed model step reruns.
+    streamRetries: 1,
     timeout: { totalMs: 55_000, firstChunkMs: 25_000 },
     providerOptions,
     abortSignal,
