@@ -57,8 +57,14 @@ styling. Vercel's AI Elements says it is deprecated in favour of shadcn/ui as of
 CopilotKit is strong but brings its own runtime and styling layer. Risk: the AI SDK 7 adapter is
 young (0.0.x), so versions are pinned and we use only the stable primitives.
 
-**Model: NVIDIA's hosted models (free), chosen by a bake-off.** _Result and reasons added after
-the bake-off runs; see [docs/bakeoff.md](docs/bakeoff.md)._
+**Model: `nvidia/nemotron-3.5-lightning-30b-a3b` on NVIDIA's free hosted API, chosen by a
+bake-off.** Every candidate ran the same 22-24 adversarial cases through the production prompt
+and tools ([docs/bakeoff.md](docs/bakeoff.md)). Lightning passed the most in both runs (16/22,
+then 21/22 next to 20/22 for Nemotron Super) with no invented numbers in the second run, and
+24/24 on the final code. Super was slightly faster (median 4.5 s vs 6.4 s); accuracy decided it.
+Two candidates picked from docs pages (DeepSeek V4 Pro, gpt-oss-120b) had been retired by NVIDIA
+(410 Gone), GLM 5.3 Flash timed out at about 50 s per answer, and MiniMax M3.1 errored on most
+cases. The model id is the `NVIDIA_MODEL` env var, so switching is a config change.
 
 **Data: scraped JSON, no vector DB.** Six experiences, 41 FAQs, three policies and seven
 articles fit in one file. Plain keyword search with synonyms is enough, and every answer can be

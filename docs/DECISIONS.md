@@ -71,3 +71,13 @@ contradict each other in front of a user. Links go to the real site; only the ho
 This machine resolves the media hosts to NAT64 addresses (`64:ff9b::…`), which Next's image
 optimizer refuses as private IPs (an SSRF guard). We keep the guard and set `unoptimized` in
 development only; production on Vercel optimizes normally.
+
+## 10. Model: Nemotron 3.5 Lightning (replaces the candidates in #2)
+Picked on 2026-12-08 from two bake-offs on the live catalogue (`npm run check:model -- --list`).
+Lightning passed the most cases both times (16/22, 21/22) and 24/24 on the final code; Nemotron
+Super was close (14/22, 20/22) and slightly faster, Ultra slower with an invented unit conversion,
+MiniMax and GLM failed on errors and timeouts. The user's rule: if close, take Lightning. Reading
+the failing answers mattered more than the scores: most first-run "failures" were checker bugs
+(no-break spaces, curly quotes), fixed before the second run.
+**Risk:** the free endpoint occasionally errors (one transient `unknown` in the final checks);
+the widget shows the friendly fallback with the call-back form when that happens.

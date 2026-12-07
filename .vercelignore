@@ -1,0 +1,8 @@
+# Never upload secrets or local state to Vercel. Env vars are set in the Vercel project instead.
+.env
+.env*.local
+.next
+node_modules
+evals/results
+ai-log/.hook-errors.log
+.claude/settings.local.json
