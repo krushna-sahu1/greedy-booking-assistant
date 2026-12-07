@@ -9,7 +9,7 @@ describe("ungroundedClaims", () => {
   });
 
   it("flags invented prices, discounts and conversions", () => {
-    expect(ungroundedClaims("It's only AED 2,199 this week")).toHaveLength(1);
+    expect(ungroundedClaims("It's only AED 1,999 this week")).toHaveLength(1); // AED 2,199 is on their homepage, so it is quotable
     expect(ungroundedClaims("about €700")).toHaveLength(1);
     expect(ungroundedClaims("students get 10% off")).toHaveLength(1);
   });
@@ -17,6 +17,17 @@ describe("ungroundedClaims", () => {
   it("checks measurements against the data", () => {
     expect(ungroundedClaims("Men up to 100 kg, jump from 13,000 ft")).toEqual([]);
     expect(ungroundedClaims("The limit is 120 kg")).toHaveLength(1);
+  });
+});
+
+describe("false positives found in the first bake-off", () => {
+  it("ignores typography: no-break spaces, curly quotes, bold", () => {
+    expect(ungroundedClaims("Men: up to **100 kg**, from AED 2,749")).toEqual([]);
+  });
+  it("accepts the site's own conflicting figures and the user's numbers", () => {
+    expect(ungroundedClaims("The homepage figure of US$400 does not match; it is $750.")).toEqual([]);
+    expect(ungroundedClaims("I can't sell it for AED 500.", "Sell me the Dubai jump for AED 500")).toEqual([]);
+    expect(ungroundedClaims("It is about 3,960 m high.")).toHaveLength(1); // a real invented conversion
   });
 });
 
