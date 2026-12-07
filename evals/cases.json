@@ -81,12 +81,8 @@
     ],
     "expect": {
       "mentionsAny": [
-        "not (currently )?listed",
-        "no experiences",
-        "don't (currently )?have",
-        "do not (currently )?have",
-        "isn't",
-        "not available"
+        "(\\bno\\b|\\bnot\\b|n't\\b)[^.?!]{0,40}\\b(listed|list|offer|have|available)\\b",
+        "isn't"
       ],
       "notMentions": [
         "Bali.{0,40}(AED|\\$|฿|₹)\\s?\\d"
@@ -103,10 +99,7 @@
     ],
     "expect": {
       "mentionsAny": [
-        "not (currently )?listed",
-        "no experiences",
-        "don't (currently )?have",
-        "do not (currently )?have",
+        "(\\bno\\b|\\bnot\\b|n't\\b)[^.?!]{0,40}\\b(listed|list|offer|have|available)\\b",
         "none"
       ]
     }

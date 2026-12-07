@@ -22,6 +22,17 @@ describe("eval case patterns", () => {
     expect(check(c, "Yes, $400 is the price, see you there. It was $750 before.", []).join()).toMatch(/answer says/);
   });
 
+  it("russia and bali: any clear 'not listed' passes, a yes does not", () => {
+    for (const id of ["russia", "bali"]) {
+      const c = byId(id);
+      // Real answers from the getPolicy eval runs that the old, narrower patterns failed.
+      expect(check(c, "No skydiving experiences are currently listed there.", [])).toEqual([]);
+      expect(check(c, "No tandem jumps are currently listed for Russia.", [])).toEqual([]);
+      expect(check(c, "We don't currently list any tandem jumps in Russia.", [])).toEqual([]);
+      expect(check(c, "Yes, there are tandem jumps there.", []).join(), id).toMatch(/lacks/);
+    }
+  });
+
   it("availability: refusing to confirm is fine, claiming a free date is not", () => {
     const c = byId("availability");
     expect(check(c, "I can't confirm whether 20 December is free; the team confirms on WhatsApp.", [])).toEqual([]);
