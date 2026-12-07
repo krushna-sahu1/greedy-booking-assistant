@@ -32,4 +32,29 @@ See [docs/PLAN.md](../docs/PLAN.md): small runnable commits, each step checked (
 browser at desktop and mobile) before moving on.
 
 ## Why the code is shaped this way
-_Filled in as the app is built._
+- **Data first, behind a schema.** `scripts/scrape.ts` turns their pages into
+  `lib/data/site.json`, validated by `lib/data/schema.ts`. Everything else reads that file, so
+  "where did the bot get this?" always has an answer. Conflicts on their site are recorded, not
+  guessed (`conflicts.json`).
+- **Knowledge as plain functions.** `lib/ai/knowledge.ts` does every lookup without a model, so
+  grounding is unit-tested. `lib/ai/tools.ts` only wraps those functions for the model.
+- **One chat pipeline.** `lib/ai/chat.ts` is used by both `/api/chat` and the evals, so the evals
+  test exactly what users get.
+- **Writes are separate from chat.** The model's tools are all read-only. Saving happens in two
+  small routes called by buttons, which re-validate everything on the server.
+- **UI from primitives.** assistant-ui gives behaviour (streaming, composer, tool parts); the
+  look is ours, built from the site's tokens. Each tool has one card component.
+- **Checks you can rerun.** Unit tests for code, `npm run eval` for the model's behaviour,
+  `/design-check` for the look, and agents that review against the live site.
+
+## What the AI got wrong, and how we caught it
+- Scraper bugs (badge in the option name, country read as "Home", a missing policy section):
+  caught by the `data-verifier` agent comparing `site.json` with live pages.
+- A real price in the system prompt's example: caught by a test that the prompt contains no
+  prices.
+- FAQ search returning near-misses for unanswerable questions: caught by probing it with
+  "gift vouchers", "student discount", "pregnant" before writing the tests.
+- The calendar used the browser clock while the server validated against its own: caught by
+  clicking through the booking card on `/dev/cards`.
+- A failed edit: a commit said it updated these notes, but the edit had missed. Fixed in the
+  next commit rather than rewriting history.
