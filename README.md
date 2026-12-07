@@ -3,7 +3,7 @@
 A chat assistant on a copy of the greedyadventures.com homepage. It helps a first-time skydiver
 pick a package and send a booking request, answering only from the site's own information.
 
-- Live demo: _added after deploy_
+- Live demo: https://greedy-booking-assistant.vercel.app
 - How this was built with AI: [ai-log/](ai-log/README.md) (every prompt, the rules, agents and skills)
 - Plan and decisions: [docs/PLAN.md](docs/PLAN.md), [docs/DECISIONS.md](docs/DECISIONS.md)
 
