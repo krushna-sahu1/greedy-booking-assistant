@@ -13,7 +13,8 @@
     "eval": "tsx evals/run.ts",
     "bakeoff": "tsx evals/bakeoff.ts",
     "log:backfill": "node scripts/backfill-prompts.mjs",
-    "check:model": "tsx scripts/check-model.ts"
+    "check:model": "tsx scripts/check-model.ts",
+    "eval:rescore": "tsx evals/rescore.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "3.0.100",
