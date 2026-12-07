@@ -31,7 +31,7 @@ const assistantParts: PartsComponents = {
       showMedia: MediaGallery,
       proposeBooking: BookingCard,
       requestHuman: HumanCard,
-      searchInfo: Sources,
+      getPolicy: Sources,
     },
     // listDestinations, getExperienceDetails: lookups with nothing to show beyond the answer.
     Fallback: ({ status }) => <ToolStatus status={status} label="Looking that up" />,

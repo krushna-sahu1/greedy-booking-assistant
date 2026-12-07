@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   experienceMedia,
   findExperiences,
+  getPolicy,
   prepareBookingQuote,
   resolveDestination,
-  searchKnowledge,
   validDate,
 } from "./knowledge";
 
@@ -49,31 +49,22 @@ describe("findExperiences", () => {
   });
 });
 
-describe("searchKnowledge", () => {
-  it("finds the FAQ for the experience being discussed first", () => {
-    const [top] = searchKnowledge("what is the weight limit", "palm-tandem-skydive-dubai");
-    expect(top).toMatchObject({ source: "faq", experience: "palm-tandem-skydive-dubai" });
-    expect(top.text).toContain("100 kg");
+describe("getPolicy", () => {
+  it("returns the whole cancellation policy, weather rules included", () => {
+    const p = getPolicy("cancellations");
+    expect(p?.title).toBe("Greedy Adventures Cancellation Policy");
+    expect(p?.sections.length).toBe(11);
+    expect(p?.sections.some((s) => /weather stops the Activity/i.test(s.heading) && /full refund/.test(s.text))).toBe(true);
   });
 
-  it("finds the cancellation policy for weather refunds", () => {
-    const hits = searchKnowledge("can I get a refund if the weather is bad");
-    expect(hits.some((h) => h.source === "policy" && /Weather/.test(h.title))).toBe(true);
+  it("comes with the homepage promises", () => {
+    expect(getPolicy("cancellations")?.promises).toContainEqual({ title: "Free weather reschedule", text: "Or your money back" });
   });
 
-  // A user found the weather answer weak: the policy section never says "bad", and the homepage
-  // promise was not indexed. Both must come back for the ways people ask.
-  // The last three are how the model phrased its own searches in the browser test.
-  it.each(["what if the weather is bad", "what happens if it rains", "bad weather on my day", "weather cancellation policy", "weather reschedule", "bad weather refund"])("covers weather: %s", (q) => {
-    const hits = searchKnowledge(q);
-    expect(hits.some((h) => h.source === "promise" && h.title === "Free weather reschedule"), "homepage promise").toBe(true);
-    expect(hits.some((h) => h.source === "policy" && /Weather and Safety/.test(h.title)), "cancellation policy").toBe(true);
+  it("returns the terms with the participation rules", () => {
+    const p = getPolicy("terms");
+    expect(p?.sections.find((s) => /Requirements/.test(s.heading))?.text).toMatch(/18 or older/);
   });
-
-  it.each(["do you sell gift vouchers", "is there a discount for students", "can I jump if I am pregnant"])(
-    "returns nothing for what the site does not cover: %s",
-    (q) => expect(searchKnowledge(q)).toEqual([]),
-  );
 });
 
 describe("experienceMedia", () => {

@@ -15,8 +15,9 @@ import {
   experienceMedia,
   findExperiences,
   listDestinations,
+  getPolicy,
+  POLICY_NAMES,
   prepareBookingQuote,
-  searchKnowledge,
 } from "./knowledge";
 import { formatDay } from "@/lib/dates";
 
@@ -101,22 +102,28 @@ export function createTools(now = new Date()) {
         ),
     }),
 
-    searchInfo: tool({
+    getPolicy: tool({
       description:
-        "Search the FAQs, the cancellation policy, the terms and the blog for an answer. Use for any question about rules, limits, safety, weather, refunds, what to bring or wear. An empty result means the information is not on the site.",
-      inputSchema: z.object({
-        query: z.string().min(2).describe("The user's question in a few words."),
-        experienceId: ExperienceSlug.optional().describe("The experience being discussed, if any."),
-      }),
-      execute: async ({ query, experienceId }) => {
-        const hits = searchKnowledge(query, experienceId);
-        return {
-          results: hits,
-          note: hits.length
-            ? "Answer only from these passages. A FAQ belongs to the experience in its 'experience' field and may not apply to others. Blog posts are general guidance."
-            : "Nothing on the site answers this. Say you don't know and offer a human (requestHuman).",
-        };
+        "Read a whole policy page, plus the site's four promises. 'cancellations': weather, rescheduling, refunds, cancelling, no-shows, how refunds are paid. 'terms': who can take part (age, ID, weight, medical), bookings and payment, safety, photos and video. For questions about one package (what to wear, what to bring there), use getExperienceDetails, which includes that package's FAQs.",
+      inputSchema: z.object({ name: z.enum(POLICY_NAMES) }),
+      execute: async ({ name }) => {
+        const page = getPolicy(name);
+        return page
+          ? { found: true as const, ...page }
+          : { found: false as const, note: "That policy is not on the site. Offer a human (requestHuman)." };
       },
+      toModelOutput: ({ output }) =>
+        json(
+          output.found
+            ? {
+                title: output.title,
+                summary: output.summary,
+                sections: output.sections,
+                promises: output.promises,
+                note: "Answer only from this page. If it does not cover the question, say so and call requestHuman.",
+              }
+            : output,
+        ),
     }),
 
     proposeBooking: tool({
