@@ -121,7 +121,7 @@ export function Thread() {
             <ArrowUp weight="bold" />
           </ComposerPrimitive.Send>
         </div>
-        <p className="gc-fine">Answers come from greedyadventures.com. Nothing is booked until you confirm.</p>
+        <p className="gc-fine">Answers come from greedyadventures.com. Bookings are requests we confirm on WhatsApp.</p>
       </ComposerPrimitive.Root>
     </ThreadPrimitive.Root>
   );

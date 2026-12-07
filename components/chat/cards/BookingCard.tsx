@@ -78,7 +78,7 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
     <div className="gc-book-head">
       <div className="gc-book-thumb">{e.image && <Image src={e.image.url} alt="" fill sizes="56px" />}</div>
       <div>
-        <p className="gc-label">{state === "done" ? "Booking request sent" : "Your booking"}</p>
+        <p className="gc-label">{state === "done" ? "Request sent" : "Booking request"}</p>
         <h4>{e.title}</h4>
       </div>
     </div>
@@ -112,7 +112,9 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
               <span>{saved.summary.total}</span>
             </div>
           </div>
-          <p className="gc-muted">{quote.availabilityNote} Nothing has been charged.</p>
+          <p className="gc-muted">
+            This is a request, not a final booking. We will confirm your date and time on WhatsApp at {phone}. Nothing has been charged.
+          </p>
         </div>
       </section>
     );
@@ -185,6 +187,7 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
         </div>
         <div className="gc-field">
           <label className="gc-label" htmlFor={`${ids}-phone`}>WhatsApp number</label>
+          <span className="gc-muted" id={`${ids}-phone-help`}>We confirm your booking on WhatsApp, so use the number you have it on.</span>
           <input
             id={`${ids}-phone`}
             className="gc-input-box"
@@ -195,6 +198,8 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
             value={phone}
             onChange={(ev) => setPhone(ev.target.value)}
             aria-invalid={error?.field === "phone"}
+            aria-describedby={`${ids}-phone-help`}
+            required
           />
         </div>
         <div className="gc-field">
@@ -217,7 +222,9 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
           </div>
         )}
 
-        <p className="gc-muted">{quote.availabilityNote} Nothing is saved until you press Confirm.</p>
+        <p className="gc-muted">
+          <strong>This is a booking request, not a final booking.</strong> {quote.availabilityNote} Nothing is saved until you send it.
+        </p>
 
         {error && (
           <p className="gc-error-text" role="alert">
@@ -226,7 +233,7 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
         )}
 
         <button type="submit" className="btn btn-dark gc-btn" disabled={!ready || state === "saving"}>
-          {state === "saving" ? "Sending…" : "Confirm booking request"}
+          {state === "saving" ? "Sending…" : "Send booking request"}
         </button>
         <button type="button" className="btn btn-light gc-btn" onClick={() => setState("cancelled")} disabled={state === "saving"}>
           Cancel

@@ -317,7 +317,7 @@ export function prepareBookingQuote(
       date: d.ok ? d.date : undefined,
       people,
       minDate: today,
-      availabilityNote: "Your date is a request: the team confirms the slot with you on WhatsApp.",
+      availabilityNote: "We confirm your date and time with you on WhatsApp.",
     },
     warnings,
   };

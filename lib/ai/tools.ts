@@ -115,7 +115,7 @@ export function createTools(today = todayISO()) {
 
     proposeBooking: tool({
       description:
-        "Show the booking card so the user can choose option, date and number of people, then confirm. This does NOT book anything: nothing is saved until the user presses Confirm on the card. Use when the user wants to book.",
+        "Show the booking request card so the user can choose option, date and number of people, add their WhatsApp number and send the request. This does NOT book anything: it is a request, the team confirms it on WhatsApp, and nothing is saved until the user presses Send on the card. Use when the user wants to book.",
       inputSchema: z.object({
         id: ExperienceSlug,
         optionId: z.string().optional().describe("optionId from showExperiences/getExperienceDetails, if the user chose one."),
@@ -134,7 +134,7 @@ export function createTools(today = todayISO()) {
                 date: output.quote.date ?? "user chooses on the card",
                 people: output.quote.people,
                 warnings: output.warnings,
-                nextStep: "Tell the user to check the card and press Confirm. Do not say it is booked.",
+                nextStep: "Tell the user to check the card, add their WhatsApp number and press Send booking request. It is a request the team confirms on WhatsApp. Do not say it is booked.",
               }
             : output,
         ),
