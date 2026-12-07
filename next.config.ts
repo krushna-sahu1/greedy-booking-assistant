@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       new URL("https://v2studio.greedyadventures.com/brand/**"),
       new URL("https://images.unsplash.com/**"),
       new URL("https://greedyadventures.com/_next/static/**"),
+      new URL("https://greedyadventures.com/media/**"),
     ],
   },
   turbopack: {

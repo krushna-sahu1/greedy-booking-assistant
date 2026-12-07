@@ -1,0 +1,30 @@
+[
+  {
+    "field": "fromPrice",
+    "where": "homepage destination card \"Nepal\"",
+    "value": "US$400",
+    "sourceOfTruth": "cheapest option on https://greedyadventures.com/destinations/nepal/tandem-skydive-pokhara-nepal",
+    "trustedValue": "$750"
+  },
+  {
+    "field": "altitude",
+    "where": "homepage destination card \"Nepal\"",
+    "value": "10,000 ft",
+    "sourceOfTruth": "https://greedyadventures.com/destinations/nepal/tandem-skydive-pokhara-nepal",
+    "trustedValue": "13,000 ft"
+  },
+  {
+    "field": "fromPrice",
+    "where": "homepage destination card \"Mount Abu\"",
+    "value": "₹29,999",
+    "sourceOfTruth": "cheapest option on https://greedyadventures.com/destinations/mount-abu/mount-abu-tandem-skydiving",
+    "trustedValue": "₹35,400"
+  },
+  {
+    "field": "fromPrice",
+    "where": "homepage destination card \"Dubai\"",
+    "value": "AED 2,199",
+    "sourceOfTruth": "cheapest option on https://greedyadventures.com/destinations/dubai/palm-tandem-skydive-dubai",
+    "trustedValue": "AED 2,749"
+  }
+]
