@@ -24,3 +24,4 @@ Thumbs.db
 coverage/
 .claude/settings.local.json
 evals/results/
+ai-log/.hook-errors.log
