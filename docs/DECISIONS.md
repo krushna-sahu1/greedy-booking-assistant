@@ -81,3 +81,22 @@ the failing answers mattered more than the scores: most first-run "failures" wer
 (no-break spaces, curly quotes), fixed before the second run.
 **Risk:** the free endpoint occasionally errors (one transient `unknown` in the final checks);
 the widget shows the friendly fallback with the call-back form when that happens.
+
+## 11. Whole policy pages instead of FAQ search (replaces the search in #3)
+The keyword search had grown weights, synonyms, heading bonuses and coverage rules, which were
+hard to explain and still needed tuning. The policies are small (cancellations about 900 tokens,
+terms about 1,200), so `getPolicy("cancellations" | "terms")` now returns the whole page plus the
+four homepage promises; package FAQs already come with `getExperienceDetails`. `knowledge.ts` went
+from 367 to 256 lines. Rule set by the user: keep it only if the eval score is the same or better.
+
+| 24 cases, Lightning, same checks | Score | The failure |
+|---|---|---|
+| Before: keyword search | 23/24 | Russia: Pattaya written as "$9,500" instead of "฿9,500" |
+| After: getPolicy, run 1 | 23/24 | Mount Abu age: invents "signs the waiver" |
+| After: getPolicy, run 2 | 23/24 | same "waiver" invention |
+
+Same score, so kept. Runs vary by one or two cases, so the "after" side ran twice. All three were
+re-scored with identical checks (`npm run eval:rescore`) after two checker bugs found during the
+comparison were fixed ("I can't confirm" read as an offer; "No ... currently listed" not
+accepted as a no). The "waiver" phrase also appeared once with the old search (first bake-off),
+but it showed up in both getPolicy runs: it is the next thing to fix.

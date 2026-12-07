@@ -64,6 +64,8 @@ supabase/migrations/        bookings, callback_requests
 `listDestinations`, `searchExperiences({destination?, kind?})`, `getExperience({slug})`,
 `showMedia({slug, kind})`, `searchFaq({query, slug?})` (keyword match over FAQs, terms,
 cancellations), `proposeBooking({slug, optionId, date?, people})`, `requestHuman({reason})`.
+_As built: `showExperiences`, `getExperienceDetails` (with the package FAQs and the Terms'
+participation rules), and `getPolicy` replaced `searchFaq` (DECISIONS #11)._
 
 **Grounding rules, enforced in code, not only in the prompt:**
 - Every fact comes from a tool result. Tools return `null`/"not found" instead of guessing.

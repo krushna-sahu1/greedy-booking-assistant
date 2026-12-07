@@ -65,5 +65,11 @@ browser at desktop and mobile) before moving on.
   by reading the answers instead of trusting the score.
 - Two candidate models picked from docs pages had been retired (410 Gone): the live catalogue,
   not the docs, decides what exists.
+- Search that kept needing tuning: weights, synonyms and heading bonuses for a few thousand
+  tokens of policy text. The user asked whether whole pages would be simpler; measured, they
+  were, and an A/B on the same evals scored the same (DECISIONS #11), so the search was removed.
+- Eval patterns that failed correct answers ("I can't confirm" read as "I can confirm"; "No ...
+  currently listed" not counted as a no). Each comparison was re-scored with the fixed checks
+  before deciding anything, and the patterns now have their own tests.
 - A failed edit: a commit said it updated these notes, but the edit had missed. Fixed in the
   next commit rather than rewriting history.

@@ -37,8 +37,8 @@ user ─▶ chat widget ─▶ /api/chat ─▶ model ─▶ tools (read-only lo
 
 - **Answers only from their information.** The model gets tools, not a knowledge dump: the
   system prompt lists experience ids but no prices, so every fact has to come from a tool result.
-  FAQ search returns nothing for questions the site doesn't answer, and the prompt says to say so
-  and offer a person.
+  Policies are short, so the bot reads the whole page (`getPolicy`); package FAQs come with the
+  package. If neither says it, the prompt says to say so and offer a person.
 - **Nothing is saved until the user sends it, and it is a request.** The model can only show a
   booking request card, which asks for a WhatsApp number and says the team confirms the date on
   WhatsApp. `/api/bookings` is called by the Send button, and it re-reads the option and price from
@@ -67,8 +67,8 @@ Two candidates picked from docs pages (DeepSeek V4 Pro, gpt-oss-120b) had been r
 cases. The model id is the `NVIDIA_MODEL` env var, so switching is a config change.
 
 **Data: scraped JSON, no vector DB.** Six experiences, 41 FAQs, three policies and seven
-articles fit in one file. Plain keyword search with synonyms is enough, and every answer can be
-traced to a field.
+articles fit in one file. Small enough that the bot reads whole policy pages instead of
+searching them (see docs/DECISIONS.md #11), and every answer can be traced to a field.
 
 **Database: Supabase**, written only from the server with the secret key; RLS on, no browser
 grants. A daily Vercel cron (the Hobby plan maximum) keeps the free project from pausing; it
