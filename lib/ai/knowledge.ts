@@ -2,6 +2,7 @@
  * Read-only lookups over site.json that the assistant's tools wrap. Pure functions, no model:
  * every fact the bot can state passes through here, so this is where grounding is tested.
  */
+import { earliestBookable, formatDay } from "@/lib/dates";
 import { coverImage, experiencesIn, getExperience, site } from "@/lib/data/site";
 import type { Experience, ExperienceOption, Media, Money } from "@/lib/data/schema";
 
@@ -29,7 +30,7 @@ export type ExperienceCardData = {
 export type MediaItem = Media & { experience: string };
 
 export type KnowledgeHit = {
-  source: "faq" | "policy" | "article" | "experience";
+  source: "faq" | "policy" | "article" | "experience" | "promise";
   title: string;
   text: string;
   url: string;
@@ -164,9 +165,15 @@ const STOP = new Set(
 const SYNONYMS: Record<string, string[]> = {
   weight: ["kg", "bmi", "weigh", "heavy"],
   heavy: ["weight", "kg", "bmi"],
-  refund: ["cancel", "cancellation", "money"],
+  refund: ["cancel", "cancellation", "money", "reschedule"],
+  money: ["refund", "pay", "payment"],
+  rain: ["weather", "wind", "visibility"],
+  storm: ["weather", "wind"],
+  windy: ["weather", "wind"],
   cancel: ["refund", "cancellation", "reschedule"],
-  weather: ["wind", "rain", "reschedule", "visibility"],
+  cancellation: ["cancel", "refund", "reschedule"],
+  reschedule: ["move", "date", "rebook", "cancel"],
+  weather: ["wind", "rain", "reschedule", "visibility", "conditions"],
   age: ["old", "older", "minimum", "years", "18"],
   old: ["age", "older", "years", "18"],
   glasses: ["eyewear", "contact", "lenses"],
@@ -185,7 +192,7 @@ const SYNONYMS: Record<string, string[]> = {
 
 // Words in almost every passage: they say nothing about which passage answers the question.
 const GENERIC = new Set(
-  "jump jumping skydive skydiving tandem experience greedy adventure get need want like know tell much many also please go going take make first time".split(" "),
+  "jump jumping skydive skydiving tandem experience greedy adventure get need want like know tell much many also please go going take make first time bad good happen happens day".split(" "),
 );
 
 export function tokens(text: string): string[] {
@@ -206,8 +213,15 @@ function docs(): Doc[] {
       out.push({ source: "faq", title: f.question, text: f.answer, url: e.url, experience: e.slug, haystack: tokens(`${f.question} ${f.question} ${f.answer}`) });
     }
   }
+  // The promises on the homepage ("Free weather reschedule: Or your money back") are commitments
+  // the site makes to every customer, so they answer questions just like the policies do.
+  for (const w of site.home.why) {
+    out.push({ source: "promise", title: w.title, text: `${w.title}. ${w.text}.`, url: "https://greedyadventures.com/", haystack: tokens(`${w.title} ${w.title} ${w.text}`) });
+  }
   for (const p of site.policies) {
-    for (const s of p.sections) out.push({ source: "policy", title: `${p.title}: ${s.heading}`, text: s.text, url: p.url, haystack: tokens(`${s.heading} ${s.text}`) });
+    // The page title goes into the index too: a section of the "Cancellation Policy" should match
+    // a search for "weather cancellation policy" even though the section text never says so.
+    for (const s of p.sections) out.push({ source: "policy", title: `${p.title}: ${s.heading}`, text: s.text, url: p.url, haystack: tokens(`${p.title} ${s.heading} ${s.text}`) });
   }
   for (const a of site.articles) {
     for (const s of a.sections) out.push({ source: "article", title: `${a.title}${s.heading ? `: ${s.heading}` : ""}`, text: s.text, url: a.url, haystack: tokens(`${s.heading} ${s.text}`) });
@@ -227,6 +241,8 @@ export function searchKnowledge(query: string, experienceSlug?: string, limit = 
   const scored = docs()
     .map((d) => {
       const set = new Set(d.haystack);
+      // A word in the heading ("If the weather stops the Activity") says more than one in the text.
+      const heading = new Set(tokens(d.title.split(": ").slice(1).join(" ") || d.title));
       let score = 0;
       let covered = 0;
       for (const t of q) {
@@ -234,6 +250,7 @@ export function searchKnowledge(query: string, experienceSlug?: string, limit = 
         const direct = set.has(t);
         const viaSynonym = !direct && (SYNONYMS[t] ?? []).some((s) => set.has(s));
         if (direct) score += generic ? 0.25 : 1;
+        if (!generic && (heading.has(t) || (SYNONYMS[t] ?? []).some((x) => heading.has(x)))) score += 0.75;
         else if (viaSynonym) score += generic ? 0 : 0.5;
         if (!generic && (direct || viaSynonym)) covered++;
       }
@@ -241,9 +258,14 @@ export function searchKnowledge(query: string, experienceSlug?: string, limit = 
       // question). This keeps "gift vouchers" or "student discount" from returning a random
       // paragraph that the model might stretch into an answer.
       if (covered < Math.ceil(meaningful.length * 0.6)) return { d, score: 0 };
-      if (experienceSlug && d.experience === experienceSlug) score *= 1.6;
-      else if (experienceSlug && d.experience) score *= 0.6;
-      if (d.source === "faq") score *= 1.2;
+      // A FAQ belongs to one package. It is the best answer about that package, and a weak one
+      // for a general question, where the site-wide promises and policies apply to everyone.
+      if (d.source === "faq") {
+        if (experienceSlug) score *= d.experience === experienceSlug ? 2 : 0.5;
+        else score *= 0.7;
+      }
+      if (d.source === "promise") score *= 1.5;
+      if (d.source === "policy") score *= 1.2;
       if (d.source === "article") score *= 0.8; // blog posts are guidance, not policy
       // Normalise a little by length so long articles don't win every query.
       score /= Math.log2(8 + set.size / 8);
@@ -252,10 +274,12 @@ export function searchKnowledge(query: string, experienceSlug?: string, limit = 
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score);
   const best = scored[0]?.score ?? 0;
-  return scored
-    .filter((x) => x.score >= best * 0.35)
-    .slice(0, limit)
-    .map(({ d }) => ({ source: d.source, title: d.title, text: d.text, url: d.url, ...(d.experience ? { experience: d.experience } : {}) }));
+  const top = scored.filter((x) => x.score >= best * 0.35).slice(0, limit);
+  // A matching homepage promise ("Free weather reschedule: Or your money back") always comes
+  // back: it is a one-line commitment to every customer, and long policy sections can crowd it out.
+  const promise = scored.find((x) => x.d.source === "promise");
+  if (promise && !top.includes(promise)) top.push(promise);
+  return top.map(({ d }) => ({ source: d.source, title: d.title, text: d.text, url: d.url, ...(d.experience ? { experience: d.experience } : {}) }));
 }
 
 // ---------- booking quote (no writes) ----------
@@ -267,35 +291,43 @@ export type BookingQuote = {
   selectedOptionId?: string;
   date?: string;
   people: number;
-  /** First bookable day, from the server clock, so the calendar matches /api/bookings. */
+  /** Earliest bookable day: tomorrow in the dropzone's timezone. The calendar and /api/bookings use the same rule. */
   minDate: string;
+  /** Last bookable day (a year after minDate). */
+  maxDate: string;
   /** Shown on the card: dates and slots are confirmed by the team on WhatsApp. */
   availabilityNote: string;
 };
 
-/** Today as YYYY-MM-DD in UTC. Injected in tests. */
-export function todayISO(now = new Date()): string {
-  return now.toISOString().slice(0, 10);
-}
-
-export function validDate(date: string | undefined, today = todayISO()): { ok: true; date?: string } | { ok: false; reason: string } {
+/**
+ * Is `date` a day we can request? `minDate` is the earliest bookable day at that dropzone
+ * (tomorrow there, see lib/dates.ts); anything up to a year later is allowed.
+ */
+export function validDate(date: string | undefined, minDate: string): { ok: true; date?: string } | { ok: false; reason: string } {
   if (!date) return { ok: true };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) {
     return { ok: false, reason: `"${date}" is not a valid date (use YYYY-MM-DD).` };
   }
-  if (date < today) return { ok: false, reason: `${date} is in the past.` };
-  const max = new Date(`${today}T00:00:00Z`);
-  max.setUTCFullYear(max.getUTCFullYear() + 1);
-  if (date > max.toISOString().slice(0, 10)) return { ok: false, reason: `${date} is more than a year away.` };
+  if (date < minDate) {
+    return { ok: false, reason: `${formatDay(date)} is too soon: the earliest day we can request is ${formatDay(minDate)}.` };
+  }
+  if (date > maxBookable(minDate)) return { ok: false, reason: `${formatDay(date, minDate.slice(0, 4))} is more than a year away.` };
   return { ok: true, date };
+}
+
+export function maxBookable(minDate: string): string {
+  const max = new Date(`${minDate}T00:00:00Z`);
+  max.setUTCFullYear(max.getUTCFullYear() + 1);
+  return max.toISOString().slice(0, 10);
 }
 
 export function prepareBookingQuote(
   input: { experienceSlug: string; optionId?: string; date?: string; people?: number },
-  today = todayISO(),
+  now = new Date(),
 ): { ok: true; quote: BookingQuote; warnings: string[] } | { ok: false; reason: string; knownIds?: string[] } {
   const e = getExperience(input.experienceSlug);
   if (!e) return { ok: false, reason: `No experience with id "${input.experienceSlug}".`, knownIds: site.experiences.map((x) => x.slug) };
+  const minDate = earliestBookable(e.destinationSlug, now);
   const warnings: string[] = [];
   let selectedOptionId: string | undefined;
   if (input.optionId) {
@@ -305,8 +337,8 @@ export function prepareBookingQuote(
   } else if (e.options.length === 1) {
     selectedOptionId = e.options[0].id;
   }
-  const d = validDate(input.date, today);
-  if (!d.ok) warnings.push(`${d.reason} The user picks a date on the card.`);
+  const d = validDate(input.date, minDate);
+  if (!d.ok) warnings.push(`${d.reason} The user picks a date on the card; for anything sooner, offer a human.`);
   const people = Math.min(Math.max(Math.round(input.people ?? 1), 1), MAX_PEOPLE);
   if (input.people && input.people > MAX_PEOPLE) warnings.push(`Groups larger than ${MAX_PEOPLE} need a human; offer one.`);
   return {
@@ -316,7 +348,8 @@ export function prepareBookingQuote(
       selectedOptionId,
       date: d.ok ? d.date : undefined,
       people,
-      minDate: today,
+      minDate,
+      maxDate: maxBookable(minDate),
       availabilityNote: "We confirm your date and time with you on WhatsApp.",
     },
     warnings,

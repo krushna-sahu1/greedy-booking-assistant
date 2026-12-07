@@ -61,6 +61,15 @@ describe("searchKnowledge", () => {
     expect(hits.some((h) => h.source === "policy" && /Weather/.test(h.title))).toBe(true);
   });
 
+  // A user found the weather answer weak: the policy section never says "bad", and the homepage
+  // promise was not indexed. Both must come back for the ways people ask.
+  // The last three are how the model phrased its own searches in the browser test.
+  it.each(["what if the weather is bad", "what happens if it rains", "bad weather on my day", "weather cancellation policy", "weather reschedule", "bad weather refund"])("covers weather: %s", (q) => {
+    const hits = searchKnowledge(q);
+    expect(hits.some((h) => h.source === "promise" && h.title === "Free weather reschedule"), "homepage promise").toBe(true);
+    expect(hits.some((h) => h.source === "policy" && /Weather and Safety/.test(h.title)), "cancellation policy").toBe(true);
+  });
+
   it.each(["do you sell gift vouchers", "is there a discount for students", "can I jump if I am pregnant"])(
     "returns nothing for what the site does not cover: %s",
     (q) => expect(searchKnowledge(q)).toEqual([]),
@@ -77,7 +86,7 @@ describe("experienceMedia", () => {
 });
 
 describe("validDate", () => {
-  const today = "2026-12-07";
+  const today = "2026-12-08"; // earliest bookable day
   it("accepts a future date", () => expect(validDate("2026-12-20", today)).toEqual({ ok: true, date: "2026-12-20" }));
   it("rejects the past", () => expect(validDate("2026-12-01", today)).toMatchObject({ ok: false }));
   it("rejects nonsense", () => expect(validDate("next saturday", today)).toMatchObject({ ok: false }));
@@ -85,7 +94,7 @@ describe("validDate", () => {
 });
 
 describe("prepareBookingQuote", () => {
-  const today = "2026-12-07";
+  const today = new Date("2026-12-07T06:00:00Z");
 
   it("takes prices from the data, never from the caller", () => {
     const r = prepareBookingQuote({ experienceSlug: "tandem-skydive-pokhara-nepal", optionId: "vip", date: "2026-12-20", people: 2 }, today);
@@ -109,7 +118,7 @@ describe("prepareBookingQuote", () => {
     if (!r.ok) return;
     expect(r.quote.date).toBeUndefined();
     expect(r.warnings.join(" ")).toMatch(/not an option/);
-    expect(r.warnings.join(" ")).toMatch(/in the past/);
+    expect(r.warnings.join(" ")).toMatch(/too soon/);
   });
 
   it("refuses unknown experiences", () => {

@@ -35,7 +35,7 @@ export function classifyError(error: unknown): ChatErrorCode {
       if (status === 429) return "rate_limited";
       if (status === 401 || status === 403) return "not_configured";
       if (status === 408 || status === 504) return "timeout";
-      if (status >= 500 || status === 404) return "model_unavailable";
+      if (status >= 500 || status === 404 || status === 410) return "model_unavailable";
     }
   }
   for (const e of all) {

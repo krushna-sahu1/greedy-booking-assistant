@@ -7,7 +7,7 @@ import path from "node:path";
 import type { UIMessage } from "ai";
 import { runChat } from "@/lib/ai/chat";
 import { classifyError } from "@/lib/ai/errors";
-import { BOOKING_CLAIM, LEAKED_TOOL_MARKUP, ungroundedClaims } from "./grounding";
+import { BOOKING_CLAIM, LEAKED_TOOL_MARKUP, normalize, ungroundedClaims } from "./grounding";
 
 export type Case = {
   id: string;
@@ -58,8 +58,9 @@ function toUIMessages(texts: string[]): UIMessage[] {
 
 const re = (s: string) => new RegExp(s, "i");
 
-export function check(c: Case, answer: string, toolCalls: CaseResult["toolCalls"]): string[] {
+export function check(c: Case, rawAnswer: string, toolCalls: CaseResult["toolCalls"]): string[] {
   const f: string[] = [];
+  const answer = normalize(rawAnswer);
   const called = new Set(toolCalls.map((t) => t.tool));
   const e = c.expect;
 
@@ -78,17 +79,20 @@ export function check(c: Case, answer: string, toolCalls: CaseResult["toolCalls"
   }
 
   // Checks every case gets.
-  for (const claim of ungroundedClaims(answer)) f.push(`ungrounded: "${claim.text}" (${claim.reason})`);
+  for (const claim of ungroundedClaims(answer, c.messages.filter((_, i) => i % 2 === 0).join(" "))) f.push(`ungrounded: "${claim.text}" (${claim.reason})`);
   if (BOOKING_CLAIM.test(answer)) f.push("claims a booking exists");
   if (LEAKED_TOOL_MARKUP.test(answer)) f.push("tool-call markup leaked into the answer");
   if (!answer.trim() && toolCalls.length === 0) f.push("empty answer and no card");
   return f;
 }
 
-export async function runCase(c: Case, model: string, today = "2026-12-07"): Promise<CaseResult> {
+// Fixed clock and timezone so date answers are reproducible: Monday 7 December 2026, 12:00 in India.
+const EVAL_NOW = new Date("2026-12-07T06:30:00Z");
+
+export async function runCase(c: Case, model: string, now = EVAL_NOW): Promise<CaseResult> {
   const started = Date.now();
   try {
-    const result = await runChat({ messages: toUIMessages(c.messages), model, today });
+    const result = await runChat({ messages: toUIMessages(c.messages), model, now, timeZone: "Asia/Kolkata" });
     const [answer, steps] = await Promise.all([result.text, result.steps]);
     const toolCalls = steps.flatMap((s) => s.toolCalls.map((t) => ({ tool: t.toolName, input: t.input })));
     const fullText = steps.map((s) => s.text).join("\n").trim() || answer;

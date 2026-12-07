@@ -17,8 +17,8 @@ import {
   listDestinations,
   prepareBookingQuote,
   searchKnowledge,
-  todayISO,
 } from "./knowledge";
+import { formatDay } from "@/lib/dates";
 
 const experienceSlugs = site.experiences.map((e) => e.slug) as [string, ...string[]];
 const ExperienceSlug = z.enum(experienceSlugs).describe("Experience id from the catalogue in your instructions.");
@@ -45,7 +45,7 @@ function brief(e: ExperienceCardData) {
   };
 }
 
-export function createTools(today = todayISO()) {
+export function createTools(now = new Date()) {
   return {
     listDestinations: tool({
       description:
@@ -64,7 +64,12 @@ export function createTools(today = todayISO()) {
       }),
       execute: async ({ destination, kind, ids }) => findExperiences({ destination, kind, slugs: ids }),
       toModelOutput: ({ output }) =>
-        json({ shownToUserAsCards: output.experiences.length, experiences: output.experiences.map(brief), note: output.note }),
+        json({
+          shownToUserAsCards: output.experiences.length,
+          replyRule: "The user can see every option, price and inclusion on the cards. Reply with one short sentence and ask what they want next. Do not list prices or inclusions.",
+          experiences: output.experiences.map(brief),
+          note: output.note,
+        }),
     }),
 
     getExperienceDetails: tool({
@@ -119,10 +124,10 @@ export function createTools(today = todayISO()) {
       inputSchema: z.object({
         id: ExperienceSlug,
         optionId: z.string().optional().describe("optionId from showExperiences/getExperienceDetails, if the user chose one."),
-        date: z.string().optional().describe(`Requested jump date as YYYY-MM-DD, if the user gave one. Today is ${today}.`),
+        date: z.string().optional().describe("Requested jump date as YYYY-MM-DD from the date table in your instructions, if the user gave one."),
         people: z.number().int().min(1).optional(),
       }),
-      execute: async ({ id, optionId, date, people }) => prepareBookingQuote({ experienceSlug: id, optionId, date, people }, today),
+      execute: async ({ id, optionId, date, people }) => prepareBookingQuote({ experienceSlug: id, optionId, date, people }, now),
       toModelOutput: ({ output }) =>
         json(
           output.ok
@@ -131,7 +136,8 @@ export function createTools(today = todayISO()) {
                 saved: false,
                 experience: output.quote.experience.title,
                 selectedOptionId: output.quote.selectedOptionId ?? "user chooses on the card",
-                date: output.quote.date ?? "user chooses on the card",
+                date: output.quote.date ? formatDay(output.quote.date) : "user chooses on the card",
+                earliestBookableDay: formatDay(output.quote.minDate),
                 people: output.quote.people,
                 warnings: output.warnings,
                 nextStep: "Tell the user to check the card, add their WhatsApp number and press Send booking request. It is a request the team confirms on WhatsApp. Do not say it is booked.",

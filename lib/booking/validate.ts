@@ -3,8 +3,9 @@
  * Pure: no database. The server never trusts a price, total or option name from the browser.
  */
 import { z } from "zod";
-import { MAX_PEOPLE, todayISO, validDate } from "@/lib/ai/knowledge";
+import { MAX_PEOPLE, validDate } from "@/lib/ai/knowledge";
 import { getExperience } from "@/lib/data/site";
+import { earliestBookable } from "@/lib/dates";
 
 const Phone = z
   .string()
@@ -43,7 +44,7 @@ export type BookingRow = {
 
 export type Invalid = { ok: false; field?: string; message: string };
 
-export function validateBooking(input: unknown, today = todayISO()): { ok: true; row: BookingRow; display: { unit: string; total: string } } | Invalid {
+export function validateBooking(input: unknown, now = new Date()): { ok: true; row: BookingRow; display: { unit: string; total: string } } | Invalid {
   const parsed = BookingRequest.safeParse(input);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
@@ -54,7 +55,8 @@ export function validateBooking(input: unknown, today = todayISO()): { ok: true;
   if (!experience) return { ok: false, field: "experienceSlug", message: "That experience is not available." };
   const option = experience.options.find((o) => o.id === b.optionId);
   if (!option) return { ok: false, field: "optionId", message: "Choose a package." };
-  const date = validDate(b.date, today);
+  // Earliest bookable day is tomorrow in the dropzone's own timezone (same rule as the calendar).
+  const date = validDate(b.date, earliestBookable(experience.destinationSlug, now));
   if (!date.ok || !date.date) return { ok: false, field: "date", message: date.ok ? "Choose a date." : date.reason };
 
   const unit = option.price.amount;

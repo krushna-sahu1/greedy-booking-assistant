@@ -13,6 +13,7 @@ describe("classifyError", () => {
   it.each([
     [apiError(429), "rate_limited"],
     [apiError(503), "model_unavailable"],
+    [apiError(410), "model_unavailable"],
     [apiError(401), "not_configured"],
     [apiError(504), "timeout"],
     [new ModelNotConfiguredError(), "not_configured"],
@@ -22,7 +23,7 @@ describe("classifyError", () => {
 });
 
 describe("systemPrompt", () => {
-  const prompt = systemPrompt({ today: "2026-12-07" });
+  const prompt = systemPrompt({ now: new Date("2026-12-07T06:00:00Z") });
 
   it("lists every experience id so tool calls can use them", () => {
     for (const e of site.experiences) expect(prompt).toContain(e.slug);
@@ -36,7 +37,7 @@ describe("systemPrompt", () => {
   it("only mentions bookings the server verified", () => {
     expect(prompt).not.toContain("(verified by the server)");
     const withBooking = systemPrompt({
-      today: "2026-12-07",
+      now: new Date("2026-12-07T06:00:00Z"),
       confirmed: [{ reference: "GA-1234ABCD", experience: "Palm Tandem Skydive", option: "Photos & Video", date: "2026-12-20", people: 1 }],
     });
     expect(withBooking).toContain("GA-1234ABCD");

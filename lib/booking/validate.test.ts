@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { bookingReference, formatLike, validateBooking, validateCallback } from "./validate";
 
-const today = "2026-12-07";
+const now = new Date("2026-12-07T06:00:00Z");
 const good = {
   experienceSlug: "sea-view-tandem-skydive-pattaya",
   optionId: "deluxe",
@@ -13,7 +13,7 @@ const good = {
 
 describe("validateBooking", () => {
   it("prices the booking from site.json", () => {
-    const r = validateBooking(good, today);
+    const r = validateBooking(good, now);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.row).toMatchObject({ unit_price: 12500, total_price: 25000, currency: "THB", customer_phone: "+66812345678" });
@@ -21,7 +21,7 @@ describe("validateBooking", () => {
   });
 
   it("ignores any price the browser sends", () => {
-    const r = validateBooking({ ...good, unit_price: 1, total_price: 2, currency: "USD" }, today);
+    const r = validateBooking({ ...good, unit_price: 1, total_price: 2, currency: "USD" }, now);
     expect(r.ok && r.row.total_price).toBe(25000);
   });
 
@@ -35,7 +35,7 @@ describe("validateBooking", () => {
     [{ name: " " }, "name"],
     [{ email: "nope" }, "email"],
   ])("rejects %o", (patch, field) => {
-    expect(validateBooking({ ...good, ...patch }, today)).toMatchObject({ ok: false, field });
+    expect(validateBooking({ ...good, ...patch }, now)).toMatchObject({ ok: false, field });
   });
 });
 

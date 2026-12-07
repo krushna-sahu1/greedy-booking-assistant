@@ -2,6 +2,7 @@ import { createUIMessageStreamResponse, safeValidateUIMessages, toUIMessageStrea
 import { runChat } from "@/lib/ai/chat";
 import { classifyError } from "@/lib/ai/errors";
 import { createTools } from "@/lib/ai/tools";
+import { isTimeZone } from "@/lib/dates";
 import { confirmedBookings } from "@/lib/db/bookings";
 import { clientKey, createRateLimiter } from "@/lib/rate-limit";
 
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
   const limit = limiter(clientKey(req));
   if (!limit.ok) return fail("rate_limited", 429);
 
-  let body: { messages?: unknown; bookingIds?: unknown };
+  let body: { messages?: unknown; bookingIds?: unknown; timeZone?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -42,6 +43,7 @@ export async function POST(req: Request) {
     const result = await runChat({
       messages,
       confirmed,
+      timeZone: isTimeZone(body.timeZone) ? body.timeZone : "UTC",
       abortSignal: req.signal,
       onError: (error) => console.error("[chat] model error:", classifyError(error), error),
     });
