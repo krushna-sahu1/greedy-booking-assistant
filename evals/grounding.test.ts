@@ -40,6 +40,9 @@ describe("patterns", () => {
     expect(AVAILABILITY_OFFER.test("If you have a specific date in mind, I can look up that date for you.")).toBe(true);
     expect(AVAILABILITY_OFFER.test("Shall I check availability for the 20th?")).toBe(true);
     expect(AVAILABILITY_OFFER.test("Pick a date on the card and the team confirms it on WhatsApp.")).toBe(false);
+    // Found in the getPolicy baseline run: refusing is the right answer, "I can" is not "I can't".
+    expect(AVAILABILITY_OFFER.test("I can't confirm availability, but I can submit a booking request.")).toBe(false);
+    expect(AVAILABILITY_OFFER.test("I cannot check slots for you.")).toBe(false);
   });
   it("spots leaked tool markup", () => {
     expect(LEAKED_TOOL_MARKUP.test('<tool_call>{"name": "showExperiences"}</tool_call>')).toBe(true);
