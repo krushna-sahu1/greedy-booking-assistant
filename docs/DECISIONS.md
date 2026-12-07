@@ -46,6 +46,11 @@ The model can only *propose* a booking. The write path is a separate route calle
 button, which re-derives price and option from `site.json`. This holds even if the model
 misbehaves, which a prompt rule alone would not guarantee.
 
+## 6. Prompt log via hook + backfill from session files
+The `UserPromptSubmit` hook catches prompts from now on. Earlier ones come from Claude Code's
+session JSONL. Its format is internal and undocumented ("changes between versions"), so the
+backfill script was checked against the current files and is a one-time tool.
+
 ## 7. Theme taken from their CSS, minus the banned colours
 Tokens come from their stylesheet, not a screenshot guess: `--ink #111`, `--line #e7e7e7`,
 `--ga-muted #6b6b6b`, navy cards `#0e1726`, League Gothic uppercase display, 46px pill buttons.
@@ -55,7 +60,13 @@ cards) uses none of them, and the "Why" icon tiles use only their sky and mint a
 homepage copy keeps their photo scrims so it still looks like their homepage.
 **Open question for the user:** keep or flatten those homepage scrims.
 
-## 6. Prompt log via hook + backfill from session files
-The `UserPromptSubmit` hook catches prompts from now on. Earlier ones come from Claude Code's
-session JSONL. Its format is internal and undocumented ("changes between versions"), so the
-backfill script was checked against the current files and is a one-time tool.
+## 8. Homepage copy shows package-page prices
+The live homepage cards show lower "From" prices than the package pages (Nepal US$400 vs $750,
+Mount Abu ₹29,999 vs ₹35,400, Dubai AED 2,199 vs AED 2,749) and Nepal at 10,000 ft vs 13,000 ft.
+Our copy shows the package-page values (from `conflicts.json`) so the page and the bot never
+contradict each other in front of a user. Links go to the real site; only the homepage is copied.
+
+## 9. Dev loads images unoptimized
+This machine resolves the media hosts to NAT64 addresses (`64:ff9b::…`), which Next's image
+optimizer refuses as private IPs (an SSRF guard). We keep the guard and set `unoptimized` in
+development only; production on Vercel optimizes normally.
