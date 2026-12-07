@@ -53,6 +53,8 @@ export const Experience = z.object({
   location: z.string(),
   country: z.string(),
   duration: z.string(),
+  /** Difficulty as the site shows it, e.g. "Easy". */
+  level: z.string().optional(),
   /** The "at a glance" facts as written, e.g. "Palm Dropzone, Dubai", "13,000 ft". */
   facts: z.array(z.string()),
   intro: z.string(),
@@ -74,6 +76,8 @@ export const Destination = z.object({
   tagline: z.string(),
   flag: z.url().optional(),
   image: Media.optional(),
+  /** Photo used on the homepage destination card. */
+  cardImage: Media.optional(),
   /** As shown on the homepage card. May disagree with package pages: see conflicts. */
   cardAltitude: z.string().optional(),
   cardFromPrice: Money.optional(),

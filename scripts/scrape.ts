@@ -62,6 +62,17 @@ export function clean(s: string | undefined | null): string {
   return (s ?? "").replace(/\s+/g, " ").trim();
 }
 
+const BLOCKS = "p, li, br, div, h1, h2, h3, h4, dt, dd, td, th, figcaption, summary";
+
+/** Text of an element with a space between block children, so list items don't run together. */
+export function textOf($: Doc, el: cheerio.Cheerio<AnyNode>): string {
+  const copy = el.clone();
+  copy.find(BLOCKS).each((_, b) => {
+    $(b).prepend(" ").append(" ");
+  });
+  return clean(copy.text());
+}
+
 /** "/_next/image?url=https%3A%2F%2F...&w=3840" -> "https://..."; relative -> absolute. */
 export function mediaUrl(src: string | undefined): string | undefined {
   if (!src) return undefined;
@@ -149,7 +160,7 @@ function sectionsByHeading($: Doc, root: cheerio.Cheerio<Element>, headings: str
 
 // ---------- page parsers ----------
 
-function parseExperience($: Doc, url: string): Experience {
+export function parseExperience($: Doc, url: string): Experience {
   const [, , destinationSlug, slug] = new URL(url).pathname.split("/");
   const title = clean(
     $("h1.exp-title")
@@ -160,15 +171,17 @@ function parseExperience($: Doc, url: string): Experience {
   const meta = $(".exp-meta > span:not(.dot)")
     .map((_, el) => clean($(el).text()))
     .get();
-  const crumbs = $("nav.crumbs span")
-    .map((_, el) => clean($(el).text()))
-    .get()
-    .filter((t) => t !== "/");
+  // "Home / Thailand / Pattaya" -> ["Thailand", "Pattaya"]
+  const crumbs = textOf($, $("nav.crumbs").first())
+    .split("/")
+    .map(clean)
+    .filter((t) => t && t !== "Home");
 
   const options = $(".pkgs article.pkg")
     .map((_, el) => {
       const $p = $(el);
-      const name = clean($p.find("h3").first().text());
+      // The "Most booked" badge sits inside the h3; keep it out of the name.
+      const name = clean($p.find("h3").first().clone().find(".pkg-badge").remove().end().text());
       const badge = clean($p.find(".pkg-badge").text());
       return {
         id: slugify(name),
@@ -225,14 +238,7 @@ function parseExperience($: Doc, url: string): Experience {
   const faqs = $(".faqs details")
     .map((_, d) => ({
       question: clean($(d).find("summary").text()),
-      answer: clean(
-        $(d)
-          .children()
-          .not("summary")
-          .map((_, c) => $(c).text())
-          .get()
-          .join(" "),
-      ),
+      answer: textOf($, $(d).clone().find("summary").remove().end()),
     }))
     .get()
     .filter((f) => f.question && f.answer);
@@ -246,6 +252,7 @@ function parseExperience($: Doc, url: string): Experience {
     location: meta[0] ?? "",
     country: crumbs[0] ?? "",
     duration: meta[1] ?? "",
+    ...(meta[2] ? { level: meta[2] } : {}),
     facts: $("ul.facts .f-num")
       .map((_, el) => clean($(el).text()))
       .get(),
@@ -284,7 +291,7 @@ function parseDestination($: Doc, url: string): Omit<Destination, "cardAltitude"
   };
 }
 
-function parsePolicy($: Doc, url: string, slug: Policy["slug"]): Policy {
+export function parsePolicy($: Doc, url: string, slug: Policy["slug"]): Policy {
   const body = $(".legal-body").first();
   const summary = clean(
     body
@@ -295,22 +302,28 @@ function parsePolicy($: Doc, url: string, slug: Policy["slug"]): Policy {
   );
   const sections: Array<{ heading: string; text: string }> = [];
   let group = "";
-  body.find("h2, .legal-item").each((_, el) => {
+  // Most groups hold numbered .legal-item blocks, but some (e.g. "III. If We or the Operator
+  // Cancel") are plain paragraphs under the h2. Collect both, in document order.
+  body.find("h2, .legal-item, p, ul, ol").each((_, el) => {
     const $el = $(el);
     if ($el.is("h2")) {
       group = clean($el.text());
       return;
     }
-    const h = clean($el.find("h3").first().text());
-    const text = clean(
-      $el
-        .children()
-        .not("h3")
-        .map((_, c) => $(c).text())
-        .get()
-        .join(" "),
-    );
-    if (text) sections.push({ heading: group ? `${group} — ${h}` : h, text });
+    if ($el.is(".legal-item")) {
+      const h = clean($el.find("h3").first().text());
+      const text = textOf($, $el.clone().find("h3").first().remove().end());
+      if (text) sections.push({ heading: group ? `${group} — ${h}` : h, text });
+      return;
+    }
+    // Loose paragraph or list: skip the intro (direct children before any h2) and anything
+    // already inside a .legal-item or a list we collected.
+    if (!group || $el.parents(".legal-item, ul, ol").length) return;
+    const text = textOf($, $el);
+    if (!text) return;
+    const last = sections.at(-1);
+    if (last && last.heading === group) last.text = `${last.text} ${text}`;
+    else sections.push({ heading: group, text });
   });
   return { slug, title: clean($("h1.legal-title").text()), url, summary, sections };
 }
@@ -472,6 +485,7 @@ async function main() {
       ...(card?.altitude ? { cardAltitude: card.altitude } : {}),
       ...(card?.from ? { cardFromPrice: parseMoney(card.from) } : {}),
       image: d.image ?? card?.image,
+      ...(card?.image ? { cardImage: card.image } : {}),
     };
   });
 

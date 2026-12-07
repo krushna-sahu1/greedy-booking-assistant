@@ -1,7 +1,57 @@
 import * as cheerio from "cheerio";
 import { describe, expect, it } from "vitest";
 import type { Destination, Experience } from "../lib/data/schema";
-import { findConflicts, mediaUrl, parseMoney, resolveStreamedBoundaries, slugify } from "./scrape";
+import {
+  findConflicts,
+  mediaUrl,
+  parseExperience,
+  parseMoney,
+  parsePolicy,
+  resolveStreamedBoundaries,
+  slugify,
+  textOf,
+} from "./scrape";
+
+// Regressions found by the data-verifier agent on 2026-12-07.
+describe("verifier regressions", () => {
+  it("keeps list items apart when flattening text", () => {
+    const $ = cheerio.load("<div><p>You can:</p><ul><li>wait, at no cost;</li><li>move to any other date</li></ul></div>");
+    expect(textOf($, $("div"))).toBe("You can: wait, at no cost; move to any other date");
+  });
+
+  const page = `<main>
+    <nav class="crumbs"><a href="/">Home</a><span>/</span><span>Nepal</span><span>/</span><span>Nepal</span></nav>
+    <h1 class="exp-title">Tandem Skydive</h1>
+    <div class="exp-meta"><span>Nepal, Nepal</span><span class="dot"></span><span>3 hours</span><span class="dot"></span><span>Easy</span></div>
+    <div class="pkgs"><article class="pkg"><div class="pkg-body">
+      <h3>VIP <span class="pkg-badge">Most booked</span></h3>
+      <p class="pkg-description"><span class="description-text">Handcam.</span><li>Jump</li></p>
+    </div><div class="pkg-side"><p class="pkg-price"><strong>$900</strong></p></div></article></div>
+    <div class="faqs"><details><summary>Weather?</summary><p>Yes.</p><ul><li>Wait</li><li>Move</li></ul></details></div>
+  </main>`;
+
+  it("keeps the badge out of the option name and reads country, level and FAQ lists", () => {
+    const e = parseExperience(cheerio.load(page), "https://greedyadventures.com/destinations/nepal/x");
+    expect(e.options[0]).toMatchObject({ id: "vip", name: "VIP", badge: "Most booked" });
+    expect(e.country).toBe("Nepal");
+    expect(e.level).toBe("Easy");
+    expect(e.faqs[0].answer).toBe("Yes. Wait Move");
+  });
+
+  it("captures policy groups written as plain paragraphs", () => {
+    const $ = cheerio.load(`<h1 class="legal-title">Cancellation Policy</h1><div class="legal-body">
+      <p>Intro.</p>
+      <section><h2>II. If You Cancel</h2><div class="legal-item"><h3>3. Single-day</h3><p>24 hours.</p></div></section>
+      <section><h2>III. If We Cancel</h2><p>Full refund or another date.</p><p>Never moved quietly.</p></section>
+    </div>`);
+    const p = parsePolicy($, "https://greedyadventures.com/cancellations", "cancellations");
+    expect(p.summary).toBe("Intro.");
+    expect(p.sections).toEqual([
+      { heading: "II. If You Cancel — 3. Single-day", text: "24 hours." },
+      { heading: "III. If We Cancel", text: "Full refund or another date. Never moved quietly." },
+    ]);
+  });
+});
 
 describe("parseMoney", () => {
   it.each([

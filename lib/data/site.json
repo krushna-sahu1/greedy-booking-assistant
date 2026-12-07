@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-07T17:30:23.651Z",
+  "scrapedAt": "2026-12-07T17:34:46.280Z",
   "source": "https://greedyadventures.com",
   "home": {
     "hero": {
@@ -197,6 +197,11 @@
         "url": "https://greedyadventures.com/_next/static/immutable/media/hero.0u8q5qyopftzg.jpg",
         "alt": "Grey rocks and small boats in clear turquoise water off Pattaya, seen from above"
       },
+      "cardImage": {
+        "kind": "image",
+        "url": "https://images.unsplash.com/photo-1644902617098-45abe72a7445",
+        "alt": "The carved wooden Sanctuary of Truth temple in Pattaya"
+      },
       "cardAltitude": "13,000 ft",
       "cardFromPrice": {
         "amount": 9500,
@@ -220,6 +225,11 @@
         "url": "https://greedyadventures.com/_next/static/immutable/media/hero.018wvgkwk9g9p.jpg",
         "alt": "Annapurna South and Hiunchuli glowing at dusk above the Pokhara valley"
       },
+      "cardImage": {
+        "kind": "image",
+        "url": "https://images.unsplash.com/photo-1582466520428-6241f6cae6a9",
+        "alt": "The snow-capped Machapuchare peak above Pokhara, Nepal"
+      },
       "cardAltitude": "10,000 ft",
       "cardFromPrice": {
         "amount": 400,
@@ -240,6 +250,11 @@
         "kind": "image",
         "url": "https://greedyadventures.com/_next/static/immutable/media/hero.3yv2ev1p9h0hy.jpg",
         "alt": "The road winding up to Guru Shikhar, Mount Abu's highest peak, with the observatory on top"
+      },
+      "cardImage": {
+        "kind": "image",
+        "url": "https://images.unsplash.com/photo-1630825828191-6f14ad0b84b8",
+        "alt": "Nakki Lake and the hills of Mount Abu"
       },
       "cardAltitude": "10,000 ft",
       "cardFromPrice": {
@@ -262,6 +277,11 @@
         "url": "https://greedyadventures.com/_next/static/immutable/media/hero.36bd_nfl2raq7.jpg",
         "alt": "The Burj Khalifa above Dubai's skyline and highways at dusk"
       },
+      "cardImage": {
+        "kind": "image",
+        "url": "https://images.unsplash.com/photo-1640968272493-8bc83db2cf41",
+        "alt": "A tandem skydiver in freefall above Palm Jumeirah, Dubai"
+      },
       "cardAltitude": "13,000 ft",
       "cardFromPrice": {
         "amount": 2199,
@@ -283,6 +303,11 @@
         "url": "https://greedyadventures.com/_next/static/immutable/media/hero.0la0gg_e0xxd4.jpg",
         "alt": "Mount Bromo's caldera wrapped in morning mist, with Semeru behind"
       },
+      "cardImage": {
+        "kind": "image",
+        "url": "https://images.unsplash.com/photo-1537996194471-e657df975ab4",
+        "alt": "A multi-tiered Balinese temple reflected in a calm lake in Bali, Indonesia"
+      },
       "experienceSlugs": []
     },
     {
@@ -296,6 +321,11 @@
         "url": "https://greedyadventures.com/_next/static/immutable/media/hero.3e1hxeqav1id7.jpg",
         "alt": "Ice piled on the shore of Lake Baikal at sunset"
       },
+      "cardImage": {
+        "kind": "image",
+        "url": "https://images.unsplash.com/photo-1520106212299-d99c443e4568",
+        "alt": "Saint Basil’s Cathedral in Moscow, Russia, lit up against the night sky"
+      },
       "experienceSlugs": []
     }
   ],
@@ -307,8 +337,9 @@
       "title": "A License Course",
       "kind": "course",
       "location": "Pattaya, Thailand",
-      "country": "Home",
+      "country": "Thailand",
       "duration": "16 days",
+      "level": "Moderate",
       "facts": [
         "25 Jumps",
         "USPA A License",
@@ -516,8 +547,9 @@
       "title": "AFF Course",
       "kind": "course",
       "location": "Pattaya, Thailand",
-      "country": "Home",
+      "country": "Thailand",
       "duration": "8 days",
+      "level": "Easy",
       "facts": [
         "7 Jumps",
         "Equipment Included",
@@ -693,7 +725,7 @@
       "title": "Palm Tandem Skydive",
       "kind": "tandem",
       "location": "Dubai, United Arab Emirates",
-      "country": "Home",
+      "country": "United Arab Emirates",
       "duration": "4 hours",
       "facts": [
         "Palm Dropzone, Dubai",
@@ -905,8 +937,9 @@
       "title": "Sea View Tandem Skydive – Pattaya",
       "kind": "tandem",
       "location": "Pattaya, Thailand",
-      "country": "Home",
+      "country": "Thailand",
       "duration": "4-5 hours",
+      "level": "Easy",
       "facts": [
         "13,000 ft",
         "60s freefall",
@@ -1168,7 +1201,7 @@
       "title": "Tandem Skydive — Mount Abu, Rajasthan",
       "kind": "tandem",
       "location": "Mount Abu, India",
-      "country": "Home",
+      "country": "India",
       "duration": "3–4 hours",
       "facts": [
         "Mount Abu / Abu Road",
@@ -1457,7 +1490,7 @@
       "title": "Tandem Skydive — Pokhara, Nepal",
       "kind": "tandem",
       "location": "Nepal, Nepal",
-      "country": "Home",
+      "country": "Nepal",
       "duration": "3 hours",
       "facts": [
         "Annapurna and Phewa Lake",
@@ -1491,8 +1524,8 @@
           }
         },
         {
-          "id": "vip-most-booked",
-          "name": "VIP Most booked",
+          "id": "vip",
+          "name": "VIP",
           "badge": "Most booked",
           "description": "Handcam plus one dedicated camera flyer and an edited reel.",
           "inclusions": [
@@ -1513,7 +1546,7 @@
           "image": {
             "kind": "image",
             "url": "https://v2studio.greedyadventures.com/api/public/media/82db9a6f-c4ee-4dd8-b228-fb02614a97a7",
-            "alt": "VIP Most booked"
+            "alt": "VIP"
           }
         },
         {
@@ -1749,6 +1782,14 @@
       "summary": "Protecting your Personal Data matters to us. This privacy policy explains what Greedy Adventures collects when you use this website, create an Account, make a Booking or ask us to call you back; why we collect it; who else can see it; and the rights you have over it. The short version: we collect what you give us to arrange your Activity and to run your Account. We do not sell it, we do not share it for marketing. We use PostHog to understand website traffic and the booking journey. With your consent, it uses analytics cookies and records interactions with form inputs masked; private account and booking details are excluded. Last updated: November 2026",
       "sections": [
         {
+          "heading": "I. Terms",
+          "text": "The following terms are used on this page: “Activity” refers to the skydives, courses and other adventure experiences offered on this website. “Operator” means the dropzone, school or instructor that runs an Activity on the day. “Booking” means a request made on this website for an Activity on a date and start time, for the people named in it. “Account” means the customer account you create on this website with your email address or with Google. “Personal Data” means any information that identifies you, or could be used to identify you."
+        },
+        {
+          "heading": "II. Who Is Responsible and How to Contact Us",
+          "text": "Greedy Adventures is responsible for the Personal Data collected on this website. For anything about your data, whether a question, a correction or a deletion request, use Contact us on any page of this website. A real person reads it."
+        },
+        {
           "heading": "III. Data We Collect and Why — 1. Using this website",
           "text": "When you visit, the services that host this website keep standard server logs, including your IP address, the pages requested and the time, to deliver the pages and keep the website secure. Flags and some icons are loaded from the jsDelivr content network, which sees your IP address when it sends them. We do not use Google Analytics or advertising pixels."
         },
@@ -1758,7 +1799,7 @@
         },
         {
           "heading": "III. Data We Collect and Why — 3. Making a Booking",
-          "text": "When you make a Booking we collect: your name and phone number, which are saved to your Account for next time;the date, start time, packages, add-ons and any discount code you choose;for each person coming, the details the Operator needs on the day, usually name, height and weight, and any medical information you declare;the answers to any questions the Activity asks, such as a pickup location. We use these to arrange your Activity, show it to you in My bookings, and tell you if anything about it changes."
+          "text": "When you make a Booking we collect: your name and phone number, which are saved to your Account for next time; the date, start time, packages, add-ons and any discount code you choose; for each person coming, the details the Operator needs on the day, usually name, height and weight, and any medical information you declare; the answers to any questions the Activity asks, such as a pickup location. We use these to arrange your Activity, show it to you in My bookings, and tell you if anything about it changes."
         },
         {
           "heading": "III. Data We Collect and Why — 4. ID and passport photos",
@@ -1799,6 +1840,10 @@
         {
           "heading": "VI. Your Rights — 13. Changes to this privacy policy",
           "text": "The current version of this privacy policy is always available on this page. If it changes in a way that affects your Account, we will tell you."
+        },
+        {
+          "heading": "VI. Your Rights",
+          "text": "Last updated: November 2026"
         }
       ]
     },
@@ -1808,6 +1853,10 @@
       "url": "https://greedyadventures.com/terms",
       "summary": "These terms and conditions apply when you use this website, create an Account and make a Booking with Greedy Adventures. They are written in plain language; please read them before you book. Last updated: November 2026",
       "sections": [
+        {
+          "heading": "I. Terms",
+          "text": "The following terms are used on this page: “Activity” refers to the skydives, courses and other adventure experiences offered on this website. “Operator” means the dropzone, school or instructor that runs an Activity on the day. “Booking” means a request made on this website for an Activity on a date and start time, for the people named in it. “Account” means the customer account you create on this website with your email address or with Google. “Personal Data” means any information that identifies you, or could be used to identify you."
+        },
         {
           "heading": "II. Who You Are Booking With — 1. Greedy Adventures and the Operator",
           "text": "Greedy Adventures arranges Activities with the Operators who run them: the dropzones that fly the aircraft, the schools that train and certify, the instructors who fly the tandems. We are the Booking and the point of contact; the Activity itself is delivered by the Operator. The Operator's own safety rules, weight limits and medical requirements apply on the day, and they are final. Where we know them, they are written on the experience page."
@@ -1830,7 +1879,7 @@
         },
         {
           "heading": "V. Taking Part — 6. Requirements",
-          "text": "You must be 18 or older to make a tandem skydive, and you must bring valid photo identification. Where an Activity accepts younger participants with a guardian present, the age limit is on the experience page.Tandem skydives carry a 100 kg weight limit. It is a limit of the harness and the canopy, not a judgement, and it cannot be waived.You must declare any heart condition, respiratory condition, recent surgery, pregnancy, or anything you take regular medication for.Nobody under the influence of alcohol or drugs will be permitted to take part. This is not negotiable and no refund is given in that situation."
+          "text": "You must be 18 or older to make a tandem skydive, and you must bring valid photo identification. Where an Activity accepts younger participants with a guardian present, the age limit is on the experience page. Tandem skydives carry a 100 kg weight limit. It is a limit of the harness and the canopy, not a judgement, and it cannot be waived. You must declare any heart condition, respiratory condition, recent surgery, pregnancy, or anything you take regular medication for. Nobody under the influence of alcohol or drugs will be permitted to take part. This is not negotiable and no refund is given in that situation."
         },
         {
           "heading": "V. Taking Part — 7. Safety and the Operator's discretion",
@@ -1839,6 +1888,10 @@
         {
           "heading": "V. Taking Part — 8. Photos and video",
           "text": "Photo and video packages are shot by the Operator. Where a package includes media, it is normally handed over the same day; if equipment fails and no usable footage exists, that portion of the price is refunded. We sometimes ask whether we can use a photograph of your jump on this website or on Instagram. We ask first, every time, and no is a complete answer with no effect on your Booking."
+        },
+        {
+          "heading": "VI. Cancellations",
+          "text": "What happens when the weather, you, we or the Operator change a Booking is set out in our Cancellation Policy, which forms part of these terms."
         },
         {
           "heading": "VII. Complaints and Liability — 9. Complaints",
@@ -1851,6 +1904,10 @@
         {
           "heading": "VII. Complaints and Liability — 11. Changes to these terms",
           "text": "If these terms change, the version in force for a Booking is the one published when you made it."
+        },
+        {
+          "heading": "VII. Complaints and Liability",
+          "text": "Last updated: November 2026"
         }
       ]
     },
@@ -1862,7 +1919,7 @@
       "sections": [
         {
           "heading": "I. Weather and Safety — 1. If the weather stops the Activity",
-          "text": "Activities run only in safe conditions, and the person on the ground decides what is safe. If your load or Activity is held for weather you can: wait for the next window the same day, at no cost;move to any other date, at no cost; ortake a full refund of anything you have paid. There is no charge and no admin fee for a weather move. It is the most common reason an Activity does not run and it is nobody's fault."
+          "text": "Activities run only in safe conditions, and the person on the ground decides what is safe. If your load or Activity is held for weather you can: wait for the next window the same day, at no cost; move to any other date, at no cost; or take a full refund of anything you have paid. There is no charge and no admin fee for a weather move. It is the most common reason an Activity does not run and it is nobody's fault."
         },
         {
           "heading": "I. Weather and Safety — 2. If the Activity is stopped part-way",
@@ -1889,12 +1946,20 @@
           "text": "A no-show is treated as a same-day cancellation and the slot is not refunded. If something has genuinely gone wrong on the way, tell us as early as you can: we would much rather move you than lose you."
         },
         {
+          "heading": "III. If We or the Operator Cancel",
+          "text": "If we cancel for any reason other than weather or safety, such as a schedule change, an aircraft out of service or a course that does not fill, you choose between a full refund and an alternative date. Where the alternative costs more, we cover the difference. We will never quietly move you onto a different package. Any change is offered, not applied."
+        },
+        {
           "heading": "IV. Refunds — 8. How refunds are paid",
           "text": "Because payment is usually taken by the Operator on the day, most cancellations involve nothing to refund: there is simply nothing to pay. Where a deposit has been paid, it is returned by the same method it was sent, normally within 7 working days of the cancellation being confirmed. Any bank or transfer fee charged by your own bank is outside our control."
         },
         {
           "heading": "IV. Refunds — 9. Travel insurance",
           "text": "We strongly recommend insurance that explicitly covers the Activity you are booking. Many standard travel policies exclude skydiving and freefall, and a policy that excludes the thing you came to do is not cover. This policy governs what we and the Operator refund. It cannot cover your flights, your accommodation or your time."
+        },
+        {
+          "heading": "IV. Refunds",
+          "text": "Last updated: November 2026"
         }
       ]
     }
