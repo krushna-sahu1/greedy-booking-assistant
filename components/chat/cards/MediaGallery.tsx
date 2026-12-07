@@ -2,36 +2,26 @@
 
 import type { ToolCallMessagePartComponent } from "@assistant-ui/react";
 import Image from "next/image";
-import { useState } from "react";
 import type { experienceMedia, MediaItem } from "@/lib/ai/knowledge";
 import { ToolStatus } from "./ToolStatus";
 
 type Result = ReturnType<typeof experienceMedia>;
 
+/**
+ * One photo or video. Only the site's own short highlight captions are shown, under the media.
+ * The longer descriptions (alt text, e.g. the hero video's) stay as accessible labels only.
+ */
 function Item({ m }: { m: MediaItem }) {
-  const [started, setStarted] = useState(false);
-  const caption = m.caption ?? m.alt;
-  if (m.kind === "image") {
-    return (
-      <figure>
-        <Image src={m.url} alt={m.alt} fill sizes="260px" />
-        {caption && <figcaption>{caption}</figcaption>}
-      </figure>
-    );
-  }
   return (
-    <figure className={started ? "has-controls" : undefined}>
-      <video
-        src={m.url}
-        poster={m.poster}
-        aria-label={m.alt}
-        controls
-        muted
-        playsInline
-        preload="metadata"
-        onPlay={() => setStarted(true)}
-      />
-      {caption && <figcaption>{caption}</figcaption>}
+    <figure>
+      <div className="gc-media-frame">
+        {m.kind === "image" ? (
+          <Image src={m.url} alt={m.alt} fill sizes="260px" />
+        ) : (
+          <video src={m.url} poster={m.poster} aria-label={m.alt} controls muted playsInline preload="metadata" />
+        )}
+      </div>
+      {m.caption && <figcaption>{m.caption}</figcaption>}
     </figure>
   );
 }

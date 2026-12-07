@@ -5,17 +5,19 @@ import { Check, Minus, Plus } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useId, useState } from "react";
 import type { prepareBookingQuote } from "@/lib/ai/knowledge";
-import { chatId, useChat } from "../ChatContext";
+import { useChat } from "../ChatContext";
+import { cardState, chatId, saveCardState } from "../storage";
+import { formatDay } from "@/lib/dates";
 import { DatePicker } from "./DatePicker";
 import { HumanForm } from "./HumanCard";
 import { ToolStatus } from "./ToolStatus";
 
 type Result = ReturnType<typeof prepareBookingQuote>;
-type Saved = { reference: string; summary: { option: string; date: string; people: number; unitPrice: string; total: string } };
+type Saved = { reference: string; phone?: string; summary: { option: string; date: string; people: number; unitPrice: string; total: string } };
 
 const MAX_PEOPLE = 20;
-const longDate = (d: string) =>
-  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/** "Tuesday 8 December" (year only when it is not this year's). */
+const longDate = (d: string, minDate: string) => formatDay(d, minDate.slice(0, 4));
 /** Display only. The server recomputes the price from site.json before saving. */
 const totalLike = (display: string, amount: number, people: number) => display.replace(/[\d,.]+/, (amount * people).toLocaleString("en-US"));
 
@@ -23,13 +25,18 @@ const totalLike = (display: string, amount: number, people: number) => display.r
  * The booking card. The model fills in what it knows; the user chooses the rest and presses
  * Confirm. Only that button saves anything (POST /api/bookings).
  */
-export const BookingCard: ToolCallMessagePartComponent<Record<string, unknown>, Result> = ({ result, status }) => {
+export const BookingCard: ToolCallMessagePartComponent<Record<string, unknown>, Result> = ({ result, status, toolCallId }) => {
   if (!result) return <ToolStatus status={status} label="Preparing your booking" />;
   if (!result.ok) return null; // the model explains
-  return <BookingForm quote={result.quote} />;
+  return <BookingForm quote={result.quote} storageKey={toolCallId} />;
 };
 
-function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] }) {
+function BookingForm({ quote, storageKey }: { quote: Extract<Result, { ok: true }>["quote"]; storageKey: string }) {
+  // After a reload a sent request comes back as "Request sent", never as a form to send again.
+  const [restored] = useState(() => {
+    const c = cardState(storageKey);
+    return c?.kind === "booking" ? (c.saved as Saved) : undefined;
+  });
   const { addBookingId } = useChat();
   const e = quote.experience;
   const ids = useId();
@@ -39,9 +46,9 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [state, setState] = useState<"edit" | "saving" | "done" | "cancelled">("edit");
+  const [state, setState] = useState<"edit" | "saving" | "done" | "cancelled">(restored ? "done" : "edit");
   const [error, setError] = useState<{ field?: string; message: string }>();
-  const [saved, setSaved] = useState<Saved>();
+  const [saved, setSaved] = useState<Saved | undefined>(restored);
   const [needHuman, setNeedHuman] = useState(false);
 
   const option = e.options.find((o) => o.id === optionId);
@@ -64,7 +71,9 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
         setState("edit");
         return;
       }
-      setSaved(body);
+      const sent: Saved = { ...body, phone };
+      setSaved(sent);
+      saveCardState(storageKey, { kind: "booking", saved: sent });
       addBookingId(body.id);
       setState("done");
     } catch {
@@ -102,7 +111,7 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
               <span>{saved.summary.unitPrice} per person</span>
             </div>
             <div>
-              <span>{longDate(saved.summary.date)}</span>
+              <span>{longDate(saved.summary.date, quote.minDate)}</span>
               <span>
                 {saved.summary.people} {saved.summary.people === 1 ? "person" : "people"}
               </span>
@@ -113,7 +122,7 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
             </div>
           </div>
           <p className="gc-muted">
-            This is a request, not a final booking. We will confirm your date and time on WhatsApp at {phone}. Nothing has been charged.
+            This is a request, not a final booking. We will confirm your date and time on WhatsApp at {saved.phone ?? phone}. Nothing has been charged.
           </p>
         </div>
       </section>
@@ -163,9 +172,10 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
 
         <div className="gc-field">
           <span className="gc-label" id={`${ids}-date`}>
-            Date {date && <span style={{ textTransform: "none", letterSpacing: 0, color: "var(--ink)" }}>· {longDate(date)}</span>}
+            Date {date && <span style={{ textTransform: "none", letterSpacing: 0, color: "var(--ink)" }}>· {longDate(date, quote.minDate)}</span>}
           </span>
-          <DatePicker value={date} onChange={setDate} min={quote.minDate} label="Jump date" />
+          <DatePicker value={date} onChange={setDate} min={quote.minDate} max={quote.maxDate} label="Jump date" />
+          <span className="gc-muted">Earliest: {longDate(quote.minDate, quote.minDate)} (dropzone time). Sooner? Ask for a call back.</span>
         </div>
 
         <div className="gc-field" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
@@ -241,7 +251,7 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
       </form>
       {needHuman && (
         <div style={{ padding: "0 12px 12px" }}>
-          <HumanForm reason="model_error" topic={`Booking ${e.title}${date ? ` on ${date}` : ""} for ${people}`} experienceSlug={e.slug} />
+          <HumanForm storageKey={`${storageKey}-human`} reason="model_error" topic={`Booking ${e.title}${date ? ` on ${date}` : ""} for ${people}`} experienceSlug={e.slug} />
         </div>
       )}
     </section>

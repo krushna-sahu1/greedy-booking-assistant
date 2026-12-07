@@ -10,8 +10,8 @@ import { ChatContext } from "@/components/chat/ChatContext";
 import "@/components/chat/chat.css";
 
 /** Minimal tool-part props so a card renders outside a running chat. */
-function render<R>(Card: ComponentType<ToolCallMessagePartProps<Record<string, unknown>, R>>, result: R, args: Record<string, unknown> = {}) {
-  const props = { result, args, status: { type: "complete" } } as unknown as ToolCallMessagePartProps<Record<string, unknown>, R>;
+function render<R>(id: string, Card: ComponentType<ToolCallMessagePartProps<Record<string, unknown>, R>>, result: R, args: Record<string, unknown> = {}) {
+  const props = { toolCallId: `dev-${id}`, result, args, status: { type: "complete" } } as unknown as ToolCallMessagePartProps<Record<string, unknown>, R>;
   return <Card {...props} />;
 }
 
@@ -21,13 +21,13 @@ export function CardGallery({ packages, media, booking }: { packages: unknown; m
     <ChatContext.Provider value={noop}>
       <main style={{ maxWidth: 420, margin: "0 auto", padding: 18, display: "grid", gap: 22 }} className="gc-assistant">
         <p className="gc-label">Package cards (showExperiences: Pattaya)</p>
-        {render(PackageCards as never, packages)}
+        {render("packages", PackageCards as never, packages)}
         <p className="gc-label">Media (showMedia: Dubai)</p>
-        {render(MediaGallery as never, media)}
+        {render("media", MediaGallery as never, media)}
         <p className="gc-label">Booking card (proposeBooking: Pokhara VIP, 2 people)</p>
-        {render(BookingCard as never, booking)}
+        {render("booking", BookingCard as never, booking)}
         <p className="gc-label">Call back (requestHuman)</p>
-        {render(HumanCard as never, { shown: true }, { reason: "unknown_answer", topic: "Pregnancy and tandem jumps" })}
+        {render("human", HumanCard as never, { shown: true }, { reason: "unknown_answer", topic: "Pregnancy and tandem jumps" })}
       </main>
     </ChatContext.Provider>
   );

@@ -3,18 +3,33 @@
 import type { ToolCallMessagePartComponent } from "@assistant-ui/react";
 import { Check, Phone } from "@phosphor-icons/react";
 import { useId, useState } from "react";
-import { chatId } from "../ChatContext";
+import { cardState, chatId, saveCardState } from "../storage";
 import { ToolStatus } from "./ToolStatus";
 
 type Reason = "user_request" | "unknown_answer" | "model_error";
 
 /** "Leave your number and a real person calls you back", as on the site. Saves only on submit. */
-export function HumanForm({ reason, topic = "", experienceSlug }: { reason: Reason; topic?: string; experienceSlug?: string }) {
+export function HumanForm({
+  reason,
+  topic = "",
+  experienceSlug,
+  storageKey,
+}: {
+  reason: Reason;
+  topic?: string;
+  experienceSlug?: string;
+  /** Remember "sent" across reloads under this key (the tool call id). */
+  storageKey?: string;
+}) {
+  const [restored] = useState(() => {
+    const c = storageKey ? cardState(storageKey) : undefined;
+    return c?.kind === "callback" ? c : undefined;
+  });
   const ids = useId();
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [name, setName] = useState(restored?.name ?? "");
+  const [phone, setPhone] = useState(restored?.phone ?? "");
   const [note, setNote] = useState(topic);
-  const [state, setState] = useState<"edit" | "saving" | "done">("edit");
+  const [state, setState] = useState<"edit" | "saving" | "done">(restored ? "done" : "edit");
   const [error, setError] = useState<{ field?: string; message: string }>();
 
   async function submit() {
@@ -32,6 +47,7 @@ export function HumanForm({ reason, topic = "", experienceSlug }: { reason: Reas
         setState("edit");
         return;
       }
+      if (storageKey) saveCardState(storageKey, { kind: "callback", name, phone });
       setState("done");
     } catch {
       setError({ message: "We couldn't reach the server. Please try again." });
@@ -99,8 +115,8 @@ export function HumanForm({ reason, topic = "", experienceSlug }: { reason: Reas
 
 type Args = { reason?: string; topic?: string };
 
-export const HumanCard: ToolCallMessagePartComponent<Args, unknown> = ({ args, result, status }) => {
+export const HumanCard: ToolCallMessagePartComponent<Args, unknown> = ({ args, result, status, toolCallId }) => {
   if (!result) return <ToolStatus status={status} label="Getting a person" />;
   const reason: Reason = args.reason === "user_request" ? "user_request" : "unknown_answer";
-  return <HumanForm reason={reason} topic={args.topic ?? ""} />;
+  return <HumanForm storageKey={toolCallId} reason={reason} topic={args.topic ?? ""} />;
 };

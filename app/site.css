@@ -70,7 +70,7 @@
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 .hero-scroll:hover { background: #081020a6; }
-.hero :focus-visible, .finale :focus-visible, .footer :focus-visible { outline-color: #fff; }
+.hero :focus-visible, .footer :focus-visible { outline-color: #fff; }
 
 /* ---------- section heads ---------- */
 .block { margin-top: 104px; }
@@ -191,12 +191,14 @@
 @media (hover: hover) { .story-link:hover h3 { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
 
 /* ---------- finale ---------- */
-.finale { position: relative; isolation: isolate; overflow: hidden; margin-top: 104px; background: var(--navy); color: #fff; }
-.finale-bg { z-index: -2; object-fit: cover; object-position: 50% 32%; }
-.finale::after { content: ""; position: absolute; inset: 0; z-index: -1; background: #0a0a0a80; }
-.finale-cta { height: 600px; padding-top: 96px; }
-.finale-cta h2 { font-family: var(--font-display); text-transform: uppercase; font-weight: 400; line-height: 1; letter-spacing: .015em; font-size: 88px; color: #fff; text-shadow: 0 2px 24px #0000004d; }
-.finale-cta p { max-width: 36ch; margin-top: 16px; font-size: 18px; line-height: 24px; color: #ffffffeb; }
+/* Their light sky section, as one flat colour (their gradient's mid tone) instead of a fade.
+   The photo sits beside the text as a rounded card rather than fading into the sky. */
+.finale { margin-top: 104px; background: #cfe1f4; color: var(--ink); }
+.finale-cta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; padding-top: 88px; padding-bottom: 88px; }
+.finale-cta h2 { font-family: var(--font-display); text-transform: uppercase; font-weight: 400; line-height: 1; letter-spacing: .015em; font-size: 88px; color: var(--ink); }
+.finale-cta p { max-width: 36ch; margin-top: 16px; font-size: 18px; line-height: 24px; color: #2f3640; }
+.finale-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 20px; background: #b9d3ee; }
+.finale-photo img { object-fit: cover; object-position: 50% 32%; }
 .btn-wa { margin-top: 24px; }
 
 /* ---------- footer ---------- */
@@ -229,6 +231,7 @@
   .why-block { margin-top: 72px; }
   .h2, .places-head h2 { font-size: 46px; }
   .finale-cta h2 { font-size: 64px; }
+  .finale-cta { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
   .places { grid-auto-columns: calc((100% - 3 * var(--gap)) / 4); }
@@ -261,7 +264,7 @@
   .stories::-webkit-scrollbar { display: none; }
   .story { scroll-snap-align: start; }
   .story h3 { font-size: 16px; }
-  .finale-cta { height: 520px; padding-top: 64px; }
+  .finale-cta { padding-top: 56px; padding-bottom: 56px; gap: 28px; }
   .finale-cta h2 { font-size: 56px; }
   .footer-bottom { flex-direction: column; gap: 12px; }
 }

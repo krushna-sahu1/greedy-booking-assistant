@@ -1,7 +1,7 @@
 "use client";
 
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 const DOW = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -10,21 +10,16 @@ const utc = (y: number, m: number, day: number) => new Date(Date.UTC(y, m, day))
 type Props = {
   value?: string;
   onChange: (date: string) => void;
-  /** First selectable day (YYYY-MM-DD), from the server. */
+  /** First selectable day (YYYY-MM-DD): tomorrow at the dropzone, from the server's quote. */
   min: string;
-  /** Last selectable day; defaults to a year from min (the server enforces the same window). */
-  max?: string;
+  /** Last selectable day, from the server's quote. */
+  max: string;
   label: string;
 };
 
 /** Month calendar with touch-sized days. Dates are YYYY-MM-DD in UTC, matching the server. */
 export function DatePicker({ value, onChange, min, max, label }: Props) {
-  const maxDate = useMemo(() => {
-    if (max) return max;
-    const d = new Date(`${min}T00:00:00Z`);
-    d.setUTCFullYear(d.getUTCFullYear() + 1);
-    return iso(d);
-  }, [min, max]);
+  const maxDate = max;
 
   const start = value ?? min;
   const [month, setMonth] = useState(() => ({ y: Number(start.slice(0, 4)), m: Number(start.slice(5, 7)) - 1 }));
@@ -65,7 +60,7 @@ export function DatePicker({ value, onChange, min, max, label }: Props) {
             <button
               key={day}
               type="button"
-              className={`gc-day${day === min ? " is-today" : ""}`}
+              className={`gc-day${day === min ? " is-first" : ""}`}
               aria-pressed={value === day}
               aria-label={long}
               disabled={disabled}
