@@ -59,3 +59,10 @@ i tested it on localhost and it works good but a few things are off so please fi
 ```text
 checked it and the fixes look good after the bakeoff finishes pick the model and if its close go with lightning because its faster also the faq search is getting complicated with all the weights and synonyms and i need to explain it on the call so would a simple getPolicy tool that returns the full cancellation policy be simpler tell me what you think before changing anything some small things dubai has only one package so dont ask to choose something else and dont say you can look up a specific date since we cant check availability then lets deploy to vercel
 ```
+
+## 6 · 2026-12-07T21:01:36.589Z
+<!-- prompt-id: 596b7688-5b26-4c24-b49a-d8200e60b929 session: 71809260-dd7b-4dc3-a361-4e3a2774b089 source: hook -->
+
+```text
+nice work. now create the github repo and push everything with the full commit history, then connect the vercel project to the github repo so every push updates the live site. u can use vercel mcp also commit my .env.example change. after that do the getPolicy switch, rerun the same evals and keep it only if the score is same or better, write the before and after numbers in decisions. and delete the 2 test bookings from supabase
+```
