@@ -3,7 +3,7 @@
 // so a logging problem can never block a prompt. Errors go to ai-log/.hook-errors.log.
 import fs from "node:fs";
 import path from "node:path";
-import { appendEntry, logPath } from "./prompt-log.mjs";
+import { appendEntry, isUserPrompt, logPath, readEntries } from "./prompt-log.mjs";
 
 let raw = "";
 process.stdin.setEncoding("utf8");
@@ -13,13 +13,15 @@ process.stdin.on("end", () => {
   try {
     const input = JSON.parse(raw);
     if (typeof input.prompt === "string") {
-      appendEntry(logPath(root), {
+      const file = logPath(root);
+      const entry = {
         timestamp: new Date().toISOString(),
         promptId: input.prompt_id ?? null,
         sessionId: input.session_id ?? null,
         source: "hook",
         prompt: input.prompt,
-      });
+      };
+      if (isUserPrompt(entry, readEntries(file))) appendEntry(file, entry);
     }
   } catch (err) {
     try {

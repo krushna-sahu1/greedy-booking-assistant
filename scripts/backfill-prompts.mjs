@@ -11,7 +11,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { logPath, readEntries, samePrompt, writeEntries } from "../.claude/hooks/prompt-log.mjs";
+import { isUserPrompt, logPath, readEntries, samePrompt, writeEntries } from "../.claude/hooks/prompt-log.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const projectKey = root.replace(/[^a-zA-Z0-9]/g, "-");
@@ -67,11 +67,17 @@ for (const e of logged) {
   }
 }
 
-const merged = [...logged, ...missing].sort(
-  (a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp),
-);
+// Drop anything that is not a prompt the user sent: app-injected messages first, then any later
+// entry that reuses an id already kept (the real prompt of a turn always comes first).
+const kept = [];
+const dropped = [];
+for (const e of [...logged, ...missing].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))) {
+  if (isUserPrompt({ ...e, promptId: null }) && !(e.promptId && kept.some((k) => k.promptId === e.promptId))) kept.push(e);
+  else dropped.push(e);
+}
 
 console.log(`sessions: ${sessionsDir}`);
-console.log(`in log: ${logged.length}, in sessions: ${found.length}, adding: ${missing.length}`);
+console.log(`in log: ${logged.length}, in sessions: ${found.length}, adding: ${missing.length}, dropping: ${dropped.length}`);
 for (const p of missing) console.log(`  + ${p.timestamp} ${JSON.stringify(p.prompt.trim().slice(0, 60))}`);
-if (!dryRun && missing.length > 0) writeEntries(file, merged);
+for (const p of dropped) console.log(`  - ${p.timestamp} ${JSON.stringify(p.prompt.trim().slice(0, 60))}`);
+if (!dryRun && (missing.length > 0 || dropped.length > 0)) writeEntries(file, kept);

@@ -52,6 +52,18 @@ export function appendEntry(file, entry) {
   fs.appendFileSync(file, `\n${formatEntry(entry, existing.length + 1)}`, "utf8");
 }
 
+// The UserPromptSubmit hook also fires for text the app injects into the conversation: reports
+// from subagents, background-task notifications, CI and session events. Those reuse the prompt id
+// of the user's turn they arrive in, and they come wrapped in these tags. Neither is a prompt the
+// user sent, so neither belongs in the log. (Found 2026-12-07 when a subagent report was logged.)
+const INJECTED = /^\s*(<agent-message\b|<task-notification\b|<side-sessions-event\b|<ci-monitor-event\b|\[SYSTEM NOTIFICATION)/;
+
+export function isUserPrompt(entry, logged = []) {
+  if (INJECTED.test(entry.prompt)) return false;
+  if (entry.promptId && logged.some((e) => e !== entry && e.promptId === entry.promptId)) return false;
+  return true;
+}
+
 // Same prompt if the ids match, or (when either id is missing) same text within two minutes.
 export function samePrompt(a, b) {
   if (a.promptId && b.promptId) return a.promptId === b.promptId;

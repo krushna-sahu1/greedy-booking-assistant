@@ -12,6 +12,12 @@ How this project was built with Claude Code (desktop app, Code tab).
   - [.claude/agents/](../.claude/agents/): subagents for review work
   - [docs/PLAN.md](../docs/PLAN.md), [docs/DECISIONS.md](../docs/DECISIONS.md), [docs/research.md](../docs/research.md)
 
+### A bug the log taught us
+The hook also fires for text the app injects into a turn (subagent reports, task
+notifications). The first one got logged as if I had sent it. Those reuse the id of the turn's
+real prompt and arrive wrapped in tags, so the hook now skips both, and the backfill script
+removed the stray entry. The log is cleaned by code, never edited by hand.
+
 ## How I started (2026-12-07)
 1. Read the brief, then had Claude study greedyadventures.com before deciding anything: page
    structure, theme tokens measured from the live CSS, media hosting, and data gaps (homepage
