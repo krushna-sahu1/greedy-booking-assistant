@@ -6,6 +6,7 @@ import { Hero } from "@/components/site/Hero";
 import { Reels } from "@/components/site/Reels";
 import { Stories } from "@/components/site/Stories";
 import { WhyUs } from "@/components/site/WhyUs";
+import { ChatWidget } from "@/components/chat/ChatWidget";
 import { site } from "@/lib/data/site";
 import "./site.css";
 
@@ -38,6 +39,7 @@ export default function Home() {
         <Finale />
       </main>
       <Footer />
+      <ChatWidget />
     </>
   );
 }
