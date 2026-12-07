@@ -136,7 +136,17 @@ export function experienceDetails(slug: string) {
     included: e.included,
     itinerary: e.itinerary.map((s) => ({ step: s.label, title: s.title, text: s.text })),
     faqs: e.faqs,
+    // The Terms' participation rules (age, ID, weight, medical) apply to every jump. They come with
+    // every experience so the model sees both pages: e.g. the Terms' 100 kg limit next to a FAQ
+    // that says 113 kg, or the rule that younger ages with a guardian are set per experience.
+    siteRules: siteRequirements(),
   };
+}
+
+export function siteRequirements(): { title: string; text: string; url: string } | undefined {
+  const terms = site.policies.find((p) => p.slug === "terms");
+  const section = terms?.sections.find((s) => /Requirements/i.test(s.heading));
+  return terms && section ? { title: `${terms.title}: ${section.heading}`, text: section.text, url: terms.url } : undefined;
 }
 
 export function experienceMedia(slug: string, kind: "photos" | "videos" | "all" = "all", limit = 8) {

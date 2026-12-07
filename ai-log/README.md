@@ -56,5 +56,14 @@ browser at desktop and mobile) before moving on.
   "gift vouchers", "student discount", "pregnant" before writing the tests.
 - The calendar used the browser clock while the server validated against its own: caught by
   clicking through the booking card on `/dev/cards`.
+- An invented conflict: I reported "Terms say 18+, Mount Abu says 12+" and built an eval case
+  expecting the bot to flag it. Every model "failed" it. Reading the whole Terms paragraph showed
+  the exception (younger ages with a guardian are set per experience), so the bot's "yes" was
+  right and the test was wrong. The same paragraph had a real conflict (100 kg vs 113 kg), which
+  is now a test. Lesson: read the full source before calling something a contradiction.
+- Bake-off failures that were the checker's fault (no-break spaces, curly apostrophes), found
+  by reading the answers instead of trusting the score.
+- Two candidate models picked from docs pages had been retired (410 Gone): the live catalogue,
+  not the docs, decides what exists.
 - A failed edit: a commit said it updated these notes, but the edit had missed. Fixed in the
   next commit rather than rewriting history.

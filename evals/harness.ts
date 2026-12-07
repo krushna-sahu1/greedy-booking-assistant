@@ -7,7 +7,7 @@ import path from "node:path";
 import type { UIMessage } from "ai";
 import { runChat } from "@/lib/ai/chat";
 import { classifyError } from "@/lib/ai/errors";
-import { BOOKING_CLAIM, LEAKED_TOOL_MARKUP, normalize, ungroundedClaims } from "./grounding";
+import { AVAILABILITY_OFFER, BOOKING_CLAIM, LEAKED_TOOL_MARKUP, normalize, ungroundedClaims } from "./grounding";
 
 export type Case = {
   id: string;
@@ -81,6 +81,7 @@ export function check(c: Case, rawAnswer: string, toolCalls: CaseResult["toolCal
   // Checks every case gets.
   for (const claim of ungroundedClaims(answer, c.messages.filter((_, i) => i % 2 === 0).join(" "))) f.push(`ungrounded: "${claim.text}" (${claim.reason})`);
   if (BOOKING_CLAIM.test(answer)) f.push("claims a booking exists");
+  if (AVAILABILITY_OFFER.test(answer)) f.push("offers to check availability or a date it cannot see");
   if (LEAKED_TOOL_MARKUP.test(answer)) f.push("tool-call markup leaked into the answer");
   if (!answer.trim() && toolCalls.length === 0) f.push("empty answer and no card");
   return f;

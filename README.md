@@ -73,8 +73,13 @@ needs `CRON_SECRET` set in Vercel.
 The scraper found contradictions on the live site, kept in `lib/data/conflicts.json`: the
 homepage cards show lower "From" prices than the package pages (Nepal US$400 vs $750, Mount Abu
 ₹29,999 vs ₹35,400, Dubai AED 2,199 vs AED 2,749) and Nepal at 10,000 ft vs 13,000 ft. The
-package page is treated as the source of truth. The Terms (18+ for tandem) and the Mount Abu FAQ
-(12+ with a guardian) also disagree; the bot is told to quote both and offer a person.
+package page is treated as the source of truth.
+
+The Terms say tandem jumps "carry a 100 kg weight limit… it cannot be waived", while the Mount Abu
+FAQ says "Maximum weight is 113 kg" with surcharges. Every experience lookup returns the Terms'
+participation rules next to the package's FAQs, and the bot is told to quote both and offer a
+person. (An earlier note here said the age rules conflict. They don't: the Terms set 18+ but say
+younger ages with a guardian are set per experience, which is what Mount Abu's 12+ is.)
 
 ## What's missing
 

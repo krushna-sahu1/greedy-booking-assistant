@@ -42,6 +42,7 @@ function brief(e: ExperienceCardData) {
       price: `${o.price.display} per person`,
       includes: o.inclusions,
     })),
+    ...(e.options.length === 1 ? { note: "This is the only package: do not ask the user to choose one." } : {}),
   };
 }
 
@@ -80,7 +81,7 @@ export function createTools(now = new Date()) {
       toModelOutput: ({ output }) =>
         json(
           output.found
-            ? { ...brief(output), intro: output.intro, included: output.included, itinerary: output.itinerary, faqs: output.faqs }
+            ? { ...brief(output), intro: output.intro, included: output.included, itinerary: output.itinerary, faqs: output.faqs, siteRules: output.siteRules, siteRulesNote: "Terms that apply to every jump. If they differ from this package's FAQs, say what each says and offer a person." }
             : output,
         ),
     }),

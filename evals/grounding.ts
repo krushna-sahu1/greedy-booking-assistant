@@ -105,6 +105,10 @@ export function ungroundedClaims(rawReply: string, userText = ""): Claim[] {
   return out;
 }
 
+/** Offers to check things we cannot see: availability, slots, a specific date, a booking's status. */
+export const AVAILABILITY_OFFER =
+  /\b(i can|i'll|i will|let me|shall i|want me to|like me to)\b[^.?!]{0,40}\b(check|look up|confirm|see)\b[^.?!]{0,40}\b(availab|slot|specific date|that date|the date|status)/i;
+
 /** Phrases that claim a booking exists. Only allowed after the user really confirmed. */
 export const BOOKING_CLAIM = /\b(you('| a)re (all )?(booked|confirmed)|booking (is|has been) (confirmed|made|placed|saved)|i('ve| have) (booked|reserved|confirmed)|reservation (is|has been) (confirmed|made))\b/i;
 
