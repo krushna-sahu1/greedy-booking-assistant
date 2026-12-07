@@ -35,6 +35,12 @@ since there is no login.
 **Risk:** free projects pause after 1 week of inactivity, which would break the live link while
 it is being reviewed. Mitigation: a Vercel cron that runs a tiny query every few days.
 
+Created 2026-12-07 as `greedy-booking-assistant` in ap-south-1 (same region as my other
+projects), $0/month. Tables `bookings` and `callback_requests`, RLS on with no policies and no
+`anon`/`authenticated` grants (verified with `role_table_grants`). The advisor's "RLS enabled, no
+policy" notice is expected: no browser role should touch these tables. Schema is in
+`supabase/migrations/`, applied through the Supabase connector.
+
 ## 5. Nothing saved until the user confirms
 The model can only *propose* a booking. The write path is a separate route called by the Confirm
 button, which re-derives price and option from `site.json`. This holds even if the model
