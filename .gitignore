@@ -1,0 +1,26 @@
+# deps
+node_modules/
+.pnpm-store/
+
+# next / vercel
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# env (secrets)
+.env
+.env*.local
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+
+# misc
+.DS_Store
+Thumbs.db
+*.log
+coverage/
+.claude/settings.local.json
+evals/results/

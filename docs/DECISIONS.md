@@ -1,0 +1,46 @@
+# Decisions
+
+Short notes, newest last. Each says what we chose, why, and what would change our mind.
+
+## 1. Chat UI: assistant-ui on AI SDK 7 (kept)
+assistant-ui is MIT, gives unstyled primitives we style ourselves, and maps each tool to a React
+`render` component, which is exactly what package cards and a booking card need.
+Alternatives: AI Elements (Vercel) says it is deprecated as of end of November 2026 in favour of
+shadcn/ui; CopilotKit is strong but built around its own runtime and styling layer.
+**Risk:** the AI SDK 7 adapter `@assistant-ui/ai-sdk` is at 0.0.20 and the tool API changed
+recently (`defineToolkit` replaces `makeAssistantToolUI`). We pin exact versions. If the adapter
+blocks us for more than ~2 hours, we drop to AI SDK's own `useChat` with our own components;
+tools and the server route stay the same.
+
+## 2. Model: NVIDIA hosted API, chosen by a bake-off, not by its model card
+Free, OpenAI-compatible (`https://integrate.api.nvidia.com/v1`), and the AI SDK docs list NIM
+under `@ai-sdk/openai-compatible`. But:
+- Tool calling support varies by model, and there are open reports of NIM tool calls degrading to
+  plain text mid-conversation (zed-industries/zed#55884).
+- I could not read the trial terms (PDF) or confirm rate limits.
+So step 7 runs a bake-off on our real tools and eval cases. Candidates: `z-ai/glm-5.3-flash`
+(model page states function calling and structured output), `deepseek-ai/deepseek-v4-pro`,
+`openai/gpt-oss-120b`. Reasoning effort set low for latency. The model id is an env var, and
+the provider sits in one file, so switching provider is a one-file change if NIM proves flaky.
+
+## 3. Data: scrape once into typed JSON, answer through tools, no vector DB
+About 13 pages of real content. A zod-validated `site.json` is small enough to search with plain
+code, it is diffable in git, and every answer can be traced to a field. The package page is the
+source of truth; conflicting numbers elsewhere on the site go into a conflicts report.
+
+## 4. Database: Supabase (kept), server-only writes
+Plain `@supabase/supabase-js` with the `sb_secret_` key in a server-only module; RLS on and
+`anon`/`authenticated` grants revoked, so the browser can't write. `@supabase/ssr` is not needed
+since there is no login.
+**Risk:** free projects pause after 1 week of inactivity, which would break the live link while
+it is being reviewed. Mitigation: a Vercel cron that runs a tiny query every few days.
+
+## 5. Nothing saved until the user confirms
+The model can only *propose* a booking. The write path is a separate route called by the Confirm
+button, which re-derives price and option from `site.json`. This holds even if the model
+misbehaves, which a prompt rule alone would not guarantee.
+
+## 6. Prompt log via hook + backfill from session files
+The `UserPromptSubmit` hook catches prompts from now on. Earlier ones come from Claude Code's
+session JSONL. Its format is internal and undocumented ("changes between versions"), so the
+backfill script was checked against the current files and is a one-time tool.
