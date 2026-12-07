@@ -1,0 +1,156 @@
+/**
+ * The assistant's tools. All read-only: they look things up in site.json and return data that the
+ * chat renders as cards. Nothing here writes to the database; bookings and call-backs are saved
+ * by /api/bookings and /api/callbacks when the user presses a button.
+ *
+ * Each tool returns full data for the UI (images, every option) and, through toModelOutput, a
+ * compact JSON for the model: fewer tokens and no media URLs to copy into replies.
+ */
+import { tool } from "ai";
+import { z } from "zod";
+import { site } from "@/lib/data/site";
+import {
+  type ExperienceCardData,
+  experienceDetails,
+  experienceMedia,
+  findExperiences,
+  listDestinations,
+  prepareBookingQuote,
+  searchKnowledge,
+  todayISO,
+} from "./knowledge";
+
+const experienceSlugs = site.experiences.map((e) => e.slug) as [string, ...string[]];
+const ExperienceSlug = z.enum(experienceSlugs).describe("Experience id from the catalogue in your instructions.");
+
+const json = (value: unknown) => ({ type: "json" as const, value: JSON.parse(JSON.stringify(value)) });
+
+/** What the model needs to talk about an experience: no images, prices as printed. */
+function brief(e: ExperienceCardData) {
+  return {
+    id: e.slug,
+    title: e.title,
+    destination: e.destination,
+    location: e.location,
+    duration: e.duration,
+    level: e.level,
+    facts: e.facts,
+    options: e.options.map((o) => ({
+      optionId: o.id,
+      name: o.name,
+      badge: o.badge,
+      price: `${o.price.display} per person`,
+      includes: o.inclusions,
+    })),
+  };
+}
+
+export function createTools(today = todayISO()) {
+  return {
+    listDestinations: tool({
+      description:
+        "List every destination and which experiences each one has (some have none). Use when the user asks where they can jump or names a place.",
+      inputSchema: z.object({}),
+      execute: async () => ({ destinations: listDestinations() }),
+    }),
+
+    showExperiences: tool({
+      description:
+        "Find experiences and SHOW them to the user as package cards (photo, price, what's included). Use whenever you suggest or compare packages. Filter by destination (name of a place or country), by kind, or by exact ids.",
+      inputSchema: z.object({
+        destination: z.string().optional().describe("A place or country the user named, e.g. 'Dubai', 'Thailand'."),
+        kind: z.enum(["tandem", "course"]).optional().describe("tandem = first jump with an instructor; course = learn to jump solo."),
+        ids: z.array(ExperienceSlug).optional().describe("Show exactly these experiences."),
+      }),
+      execute: async ({ destination, kind, ids }) => findExperiences({ destination, kind, slugs: ids }),
+      toModelOutput: ({ output }) =>
+        json({ shownToUserAsCards: output.experiences.length, experiences: output.experiences.map(brief), note: output.note }),
+    }),
+
+    getExperienceDetails: tool({
+      description:
+        "Full details of one experience: options and prices, what's included, itinerary, and its FAQs. Use before answering any specific question about an experience.",
+      inputSchema: z.object({ id: ExperienceSlug }),
+      execute: async ({ id }) => experienceDetails(id),
+      toModelOutput: ({ output }) =>
+        json(
+          output.found
+            ? { ...brief(output), intro: output.intro, included: output.included, itinerary: output.itinerary, faqs: output.faqs }
+            : output,
+        ),
+    }),
+
+    showMedia: tool({
+      description: "SHOW photos and/or videos of an experience inside the chat. Use when the user wants to see what it looks like.",
+      inputSchema: z.object({
+        id: ExperienceSlug,
+        kind: z.enum(["photos", "videos", "all"]).default("all"),
+      }),
+      execute: async ({ id, kind }) => experienceMedia(id, kind),
+      toModelOutput: ({ output }) =>
+        json(
+          output.found
+            ? { shownToUser: output.items.map((i) => `${i.kind}: ${i.caption ?? i.alt}`), totals: output.totals }
+            : output,
+        ),
+    }),
+
+    searchInfo: tool({
+      description:
+        "Search the FAQs, the cancellation policy, the terms and the blog for an answer. Use for any question about rules, limits, safety, weather, refunds, what to bring or wear. An empty result means the information is not on the site.",
+      inputSchema: z.object({
+        query: z.string().min(2).describe("The user's question in a few words."),
+        experienceId: ExperienceSlug.optional().describe("The experience being discussed, if any."),
+      }),
+      execute: async ({ query, experienceId }) => {
+        const hits = searchKnowledge(query, experienceId);
+        return {
+          results: hits,
+          note: hits.length
+            ? "Answer only from these passages. A FAQ belongs to the experience in its 'experience' field and may not apply to others. Blog posts are general guidance."
+            : "Nothing on the site answers this. Say you don't know and offer a human (requestHuman).",
+        };
+      },
+    }),
+
+    proposeBooking: tool({
+      description:
+        "Show the booking card so the user can choose option, date and number of people, then confirm. This does NOT book anything: nothing is saved until the user presses Confirm on the card. Use when the user wants to book.",
+      inputSchema: z.object({
+        id: ExperienceSlug,
+        optionId: z.string().optional().describe("optionId from showExperiences/getExperienceDetails, if the user chose one."),
+        date: z.string().optional().describe(`Requested jump date as YYYY-MM-DD, if the user gave one. Today is ${today}.`),
+        people: z.number().int().min(1).optional(),
+      }),
+      execute: async ({ id, optionId, date, people }) => prepareBookingQuote({ experienceSlug: id, optionId, date, people }, today),
+      toModelOutput: ({ output }) =>
+        json(
+          output.ok
+            ? {
+                bookingCardShown: true,
+                saved: false,
+                experience: output.quote.experience.title,
+                selectedOptionId: output.quote.selectedOptionId ?? "user chooses on the card",
+                date: output.quote.date ?? "user chooses on the card",
+                people: output.quote.people,
+                warnings: output.warnings,
+                nextStep: "Tell the user to check the card and press Confirm. Do not say it is booked.",
+              }
+            : output,
+        ),
+    }),
+
+    requestHuman: tool({
+      description:
+        "Offer a call back from a real person. Use when you don't know the answer, the user asks for a person, the question is medical or about their safety, or the request is outside what you can do.",
+      inputSchema: z.object({
+        reason: z.enum(["unknown_answer", "user_request", "medical_or_safety", "group_or_special_request"]),
+        topic: z.string().max(300).describe("One line on what the user needs help with, for the person calling back."),
+      }),
+      execute: async ({ reason, topic }) => ({ shown: true, reason, topic }),
+      toModelOutput: () => json({ callBackFormShown: true, saved: false, nextStep: "The user leaves their number on the card. Don't ask for it in chat." }),
+    }),
+  };
+}
+
+export type ChatTools = ReturnType<typeof createTools>;
