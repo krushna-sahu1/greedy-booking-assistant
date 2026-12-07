@@ -10,15 +10,15 @@ const utc = (y: number, m: number, day: number) => new Date(Date.UTC(y, m, day))
 type Props = {
   value?: string;
   onChange: (date: string) => void;
-  /** First selectable day (YYYY-MM-DD); defaults to today. */
-  min?: string;
+  /** First selectable day (YYYY-MM-DD), from the server. */
+  min: string;
   /** Last selectable day; defaults to a year from min (the server enforces the same window). */
   max?: string;
   label: string;
 };
 
 /** Month calendar with touch-sized days. Dates are YYYY-MM-DD in UTC, matching the server. */
-export function DatePicker({ value, onChange, min = iso(new Date()), max, label }: Props) {
+export function DatePicker({ value, onChange, min, max, label }: Props) {
   const maxDate = useMemo(() => {
     if (max) return max;
     const d = new Date(`${min}T00:00:00Z`);

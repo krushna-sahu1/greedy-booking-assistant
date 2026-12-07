@@ -1,7 +1,7 @@
 "use client";
 
 import type { ToolCallMessagePartComponent } from "@assistant-ui/react";
-import { Check, Clock, MapPin, Mountains } from "@phosphor-icons/react";
+import { Check, Clock } from "@phosphor-icons/react";
 import Image from "next/image";
 import type { ExperienceCardData, findExperiences } from "@/lib/ai/knowledge";
 import { useChat } from "../ChatContext";
@@ -11,7 +11,6 @@ type Result = ReturnType<typeof findExperiences>;
 
 function PackageCard({ e }: { e: ExperienceCardData }) {
   const { send } = useChat();
-  const factIcons = [MapPin, Mountains];
   return (
     <article className="gc-card gc-package">
       <div className="gc-package-img">
@@ -26,15 +25,9 @@ function PackageCard({ e }: { e: ExperienceCardData }) {
               <Clock aria-hidden="true" />
               {e.duration}
             </span>
-            {e.facts.slice(0, 2).map((f, i) => {
-              const Icon = factIcons[i];
-              return (
-                <span key={f}>
-                  <Icon aria-hidden="true" />
-                  {f}
-                </span>
-              );
-            })}
+            {e.facts.slice(0, 2).map((f) => (
+              <span key={f}>· {f}</span>
+            ))}
           </div>
         </div>
         <ul className="gc-options" aria-label={`Packages for ${e.title}`}>

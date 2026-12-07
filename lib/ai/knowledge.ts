@@ -267,6 +267,8 @@ export type BookingQuote = {
   selectedOptionId?: string;
   date?: string;
   people: number;
+  /** First bookable day, from the server clock, so the calendar matches /api/bookings. */
+  minDate: string;
   /** Shown on the card: dates and slots are confirmed by the team on WhatsApp. */
   availabilityNote: string;
 };
@@ -314,6 +316,7 @@ export function prepareBookingQuote(
       selectedOptionId,
       date: d.ok ? d.date : undefined,
       people,
+      minDate: today,
       availabilityNote: "Your date is a request: the team confirms the slot with you on WhatsApp.",
     },
     warnings,

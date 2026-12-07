@@ -163,7 +163,7 @@ function BookingForm({ quote }: { quote: Extract<Result, { ok: true }>["quote"] 
           <span className="gc-label" id={`${ids}-date`}>
             Date {date && <span style={{ textTransform: "none", letterSpacing: 0, color: "var(--ink)" }}>· {longDate(date)}</span>}
           </span>
-          <DatePicker value={date} onChange={setDate} label="Jump date" />
+          <DatePicker value={date} onChange={setDate} min={quote.minDate} label="Jump date" />
         </div>
 
         <div className="gc-field" style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>

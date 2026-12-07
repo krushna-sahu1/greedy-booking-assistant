@@ -90,7 +90,7 @@
 .gc-error-text { color: var(--destructive); font-size: 13px; margin-top: 8px; }
 
 /* ---------- package cards ---------- */
-.gc-packages { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px 6px; }
+.gc-packages { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; align-items: start; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px 6px; }
 .gc-packages::-webkit-scrollbar { display: none; }
 .gc-packages.is-single { grid-auto-columns: 100%; }
 .gc-package { scroll-snap-align: start; display: flex; flex-direction: column; }
