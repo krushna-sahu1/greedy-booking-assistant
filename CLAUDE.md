@@ -3,6 +3,7 @@
 AI chat widget on a copy of greedyadventures.com that helps a first-time skydiver choose a
 package and book a jump. Take-home assignment; graders weigh **how we work with AI** over the app.
 Plan: @docs/PLAN.md · Decisions: docs/DECISIONS.md · Research: docs/research.md
+Next.js 16 agent rules (read the bundled docs in `node_modules/next/dist/docs/`): @AGENTS.md
 
 ## How we work
 - Plan before building. A new phase or a change of approach: write it down, get the user's ok.

@@ -46,6 +46,15 @@ The model can only *propose* a booking. The write path is a separate route calle
 button, which re-derives price and option from `site.json`. This holds even if the model
 misbehaves, which a prompt rule alone would not guarantee.
 
+## 7. Theme taken from their CSS, minus the banned colours
+Tokens come from their stylesheet, not a screenshot guess: `--ink #111`, `--line #e7e7e7`,
+`--ga-muted #6b6b6b`, navy cards `#0e1726`, League Gothic uppercase display, 46px pill buttons.
+Their site itself uses orange (`#f26b2d`) and violet (`#7c5cf0`) icon accents and gradients (sky
+section, photo scrims). The brief bans orange, violet and gradients, so: our own UI (widget, chat
+cards) uses none of them, and the "Why" icon tiles use only their sky and mint accents. The
+homepage copy keeps their photo scrims so it still looks like their homepage.
+**Open question for the user:** keep or flatten those homepage scrims.
+
 ## 6. Prompt log via hook + backfill from session files
 The `UserPromptSubmit` hook catches prompts from now on. Earlier ones come from Claude Code's
 session JSONL. Its format is internal and undocumented ("changes between versions"), so the

@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+/*
+  Theme tokens measured from greedyadventures.com (their CSS, 2026-12-07).
+  Names follow theirs (--ink, --line, --ga-muted ...) so values can be checked side by side.
+  Not carried over on purpose: their icon accents #f26b2d (orange) and #7c5cf0 (violet),
+  which the brief bans. See docs/DECISIONS.md.
+*/
+:root {
+  --ink: #111;
+  --ink-2: #2b2b2b;
+  --dark: #111;
+  --ga-muted: #6b6b6b;
+  --ga-muted-2: #8a8a8a;
+  --line: #e7e7e7;
+  --border: #e5e5e5;
+  --mist: #f3f4f6;
+  --navy: #0e1726;
+  --night: #0a0a0a;
+  --sky: #2f80ed;
+  --mint: #0fa36b;
+  --destructive: #df2225;
+  --wrap: 1200px;
+  --gap: 16px;
+  --head-gap: 24px;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-dark: var(--dark);
+  --color-muted: var(--ga-muted);
+  --color-muted-2: var(--ga-muted-2);
+  --color-line: var(--line);
+  --color-border: var(--border);
+  --color-mist: var(--mist);
+  --color-navy: var(--navy);
+  --color-night: var(--night);
+  --color-sky: var(--sky);
+  --color-mint: var(--mint);
+  --color-destructive: var(--destructive);
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-league-gothic), "Oswald", "Arial Narrow", sans-serif;
+
+  --radius-card: 16px;
+  --radius-place: 20px;
+  --radius-field: 10px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+/* Display headings: League Gothic, uppercase, as on the site. */
+@utility font-display-heading {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1;
+}
+
+/* Buttons: 46px pills, 15px/500, as .btn on the site. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s, transform 0.2s, scale 0.15s ease-out;
+  &:not(:disabled):active {
+    scale: 0.96;
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
