@@ -1,7 +1,7 @@
 "use client";
 
 import type { ToolCallMessagePartProps } from "@assistant-ui/react";
-import type { ComponentType } from "react";
+import { type ComponentType, useSyncExternalStore } from "react";
 import { BookingCard } from "@/components/chat/cards/BookingCard";
 import { HumanCard } from "@/components/chat/cards/HumanCard";
 import { MediaGallery } from "@/components/chat/cards/MediaGallery";
@@ -15,8 +15,14 @@ function render<R>(id: string, Card: ComponentType<ToolCallMessagePartProps<Reco
   return <Card {...props} />;
 }
 
+const noopSubscribe = () => () => {};
+
 export function CardGallery({ packages, media, booking }: { packages: unknown; media: unknown; booking: unknown }) {
+  // Cards read saved state from localStorage, so like the real chat they render only in the
+  // browser; server-rendering them caused a hydration mismatch on this page.
+  const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const noop = { send: (t: string) => console.log("send:", t), addBookingId: (id: string) => console.log("booking:", id) };
+  if (!isClient) return null;
   return (
     <ChatContext.Provider value={noop}>
       <main style={{ maxWidth: 420, margin: "0 auto", padding: 18, display: "grid", gap: 22 }} className="gc-assistant">
