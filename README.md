@@ -14,10 +14,10 @@ answering only from greedyadventures.com's own information.
 ## Demo
 
 <p align="center">
-  <a href="docs/assets/demo.mp4"><img src="docs/assets/demo.gif" width="100%" alt="Demo: the assistant shows the Palm Tandem Skydive package and price, then photos and jump videos, then fills in a booking request for 2 people and sends it"></a>
+  <a href="docs/assets/demo.mp4?raw=true"><img src="docs/assets/demo.gif" width="100%" alt="Demo: the assistant shows the Palm Tandem Skydive package and price, then photos and jump videos, then fills in a booking request for 2 people and sends it"></a>
 </p>
 
-<p align="center"><a href="docs/assets/demo.mp4"><b>▶ Watch with sound</b></a> (29 s)<br>
+<p align="center"><a href="docs/assets/demo.mp4?raw=true"><b>Download the full video with sound</b></a> (MP4, 29 s, 6.8 MB)<br>
 <sub>Real packages and prices → photos and jump videos → a booking request in a few taps → request sent.</sub></p>
 
 ## What it does
