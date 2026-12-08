@@ -74,22 +74,22 @@ Each rule is enforced in code and covered by an eval case, not left to the promp
 | The model can't save, and can't be talked into a price | `lib/booking/validate.ts` | `injection-price` |
 | Medical, unknown or an error: offer a call back | `lib/ai/errors.ts` | `pregnant`, `student-discount` |
 
-## Choosing the model
+## Assistant features
 
-Five models on NVIDIA's free API ran the same 22 adversarial cases through the production prompt
-and tools.
+Everything below is a card or control inside the chat, built on assistant-ui primitives and styled
+to match greedyadventures.com.
 
-| Model | Passed | Errors | Invented claims | Median latency |
-|---|---|---|---|---|
-| **Nemotron 3.5 Lightning** <sub>30b-a3b</sub> | **21 / 22** | 0 | 0 | 6.4 s |
-| Nemotron 3.5 Super VL <sub>120b-a12b</sub> | 20 / 22 | 0 | 0 | 4.5 s |
-| Nemotron 3 Ultra <sub>550b-a55b</sub> | 18 / 22 | 0 | 0 | 8.4 s |
-| GLM 5.3 Flash | 12 / 22 | 9 | 1 | 42.5 s |
-| MiniMax M3.1 Flash | 5 / 22 | 10 | 0 | 6.2 s |
-
-Lightning passed the most in both runs (16, then 21). Super was faster; accuracy decided it.
-DeepSeek V4 Pro and gpt-oss-120b were never run: NVIDIA had retired them. The model id is the
-`NVIDIA_MODEL` env var, so switching is a config change. Full results: [docs/bakeoff.md](docs/bakeoff.md).
+| Feature | What you get | Built in |
+|---|---|---|
+| Package cards | A photo, every option with its price and what's included, and *Book this* / *See it* buttons | `components/chat/cards/PackageCards.tsx` |
+| Photos and videos | The package's own photos and jump videos, right in the chat. Videos are muted with controls | `components/chat/cards/MediaGallery.tsx` |
+| Booking request card | Option, a calendar that starts tomorrow at the dropzone, group size, the total, name and WhatsApp number. Saved only on Send | `components/chat/cards/BookingCard.tsx` |
+| Call back from a person | Name and number for a real person, offered when the bot doesn't know, on medical questions, or after any error | `components/chat/cards/HumanCard.tsx` |
+| Sources | Answers about cancellations or the terms link to the real policy page they came from | `components/chat/cards/Sources.tsx` |
+| Voice input | Speak into the text box with the browser's own speech recognition; you still press Send. Hidden in Firefox | `components/chat/MicButton.tsx` |
+| Remembers the chat | The conversation survives a reload for 24 hours on this device, and a sent booking stays “Request sent” | `components/chat/storage.ts` |
+| Plain-language errors | Rate limits, timeouts and outages become one plain sentence plus the call-back form, never a raw error | `components/chat/errors.ts` |
+| Mobile | Full screen below 640 px, safe-area aware, tap targets of at least 44 px | `components/chat/chat.css` |
 
 ## Evals
 
