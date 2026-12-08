@@ -120,10 +120,10 @@ export const BOOKING_CLAIM = /(?<!\b(whether|if)\b[^.?!]{0,40})\b(you('| a)re (a
 
 /**
  * Claims that someone was already contacted. requestHuman only shows a form; nothing is sent until
- * the user presses "Call me back", so "I've reached out to the team" is always false.
+ * the user presses "Call me back", so "I've reached out to the team" is always false. Same pattern
+ * the chat uses to rewrite such claims (lib/handoff.ts); the eval still fails the raw model reply.
  */
-export const CONTACT_CLAIM =
-  /\b(i('ve| have)|we('ve| have))\s+(already\s+)?(reached out|contacted|notified|alerted|informed|passed (this|it|your \w+) (on|along)|forwarded|let (the|our) team know|asked (someone|a person|the team|our team))|\b(team|person|someone|they) (has|have) been (notified|contacted|informed|alerted)/i;
+export { CONTACT_CLAIM } from "@/lib/handoff";
 
 /** Tool-call markup leaking into the answer text: the NIM failure mode reported in zed#55884. */
 export const LEAKED_TOOL_MARKUP = /<\/?tool_call>|<\|tool|"name"\s*:\s*"(showExperiences|getExperienceDetails|showMedia|getPolicy|proposeBooking|requestHuman|listDestinations)"|\bfunctions?\.(showExperiences|getPolicy|proposeBooking)/;

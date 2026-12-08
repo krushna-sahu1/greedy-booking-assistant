@@ -10,6 +10,7 @@ import { MediaGallery } from "./cards/MediaGallery";
 import { PackageCards } from "./cards/PackageCards";
 import { Sources } from "./cards/Sources";
 import { ToolStatus } from "./cards/ToolStatus";
+import { promisesPerson, withoutContactClaims } from "@/lib/handoff";
 import { useChat } from "./ChatContext";
 import { ComposerNote } from "./ComposerNote";
 import { MicButton } from "./MicButton";
@@ -26,7 +27,8 @@ const SUGGESTIONS = [
 type PartsComponents = NonNullable<ComponentProps<typeof MessagePrimitive.Parts>["components"]>;
 
 const assistantParts: PartsComponents = {
-  Text: ({ text }) => <Markdown text={text} />,
+  // Never show "I'm calling / I've contacted someone": nothing is sent until the form is.
+  Text: ({ text }) => <Markdown text={withoutContactClaims(text)} />,
   tools: {
     by_name: {
       showExperiences: PackageCards,
@@ -51,6 +53,15 @@ function UserMessage() {
 function AssistantMessage() {
   const empty = useAuiState((s) => s.message.parts.length === 0);
   const running = useAuiState((s) => s.thread.isRunning && s.message.isLast);
+  const messageId = useAuiState((s) => s.message.id);
+  // The reply talks about a person or a call back but the model never called requestHuman, so
+  // there is no form. Show it anyway once the reply is finished.
+  const missingForm = useAuiState((s) => {
+    const parts = s.message.parts;
+    const text = parts.map((p) => (p.type === "text" ? p.text : "")).join(" ");
+    const hasForm = parts.some((p) => p.type === "tool-call" && p.toolName === "requestHuman");
+    return !hasForm && promisesPerson(text);
+  });
   return (
     <MessagePrimitive.Root className="gc-assistant">
       {empty && running && (
@@ -64,6 +75,7 @@ function AssistantMessage() {
         </span>
       )}
       <MessagePrimitive.Parts components={assistantParts} />
+      {missingForm && !running && <HumanForm reason="unknown_answer" storageKey={`fallback-${messageId}`} />}
     </MessagePrimitive.Root>
   );
 }
