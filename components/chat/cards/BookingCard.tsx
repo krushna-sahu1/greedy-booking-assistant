@@ -1,13 +1,17 @@
 "use client";
 
 import type { ToolCallMessagePartComponent } from "@assistant-ui/react";
-import { Check, Minus, Plus } from "@phosphor-icons/react";
+import { Check, Minus, Plus, WhatsappLogo } from "@phosphor-icons/react";
 import Image from "next/image";
 import { useId, useState } from "react";
 import type { prepareBookingQuote } from "@/lib/ai/knowledge";
 import { useChat } from "../ChatContext";
 import { cardState, chatId, saveCardState } from "../storage";
 import { formatDay } from "@/lib/dates";
+import { bookingRequestMessage, normalizeWhatsAppNumber, whatsAppLink } from "@/lib/whatsapp";
+
+/** Their WhatsApp number is not on the site, so it is set per deployment; no number, no button. */
+const WHATSAPP_NUMBER = normalizeWhatsAppNumber(process.env.NEXT_PUBLIC_WHATSAPP_NUMBER);
 import { DatePicker } from "./DatePicker";
 import { HumanForm } from "./HumanCard";
 import { ToolStatus } from "./ToolStatus";
@@ -124,6 +128,26 @@ function BookingForm({ quote, storageKey }: { quote: Extract<Result, { ok: true 
           <p className="gc-muted">
             This is a request, not a final booking. We will confirm your date and time on WhatsApp at {saved.phone ?? phone}. Nothing has been charged.
           </p>
+          {WHATSAPP_NUMBER && (
+            <a
+              className="btn btn-dark gc-btn"
+              href={whatsAppLink(
+                WHATSAPP_NUMBER,
+                bookingRequestMessage({
+                  reference: saved.reference,
+                  experience: e.title,
+                  option: saved.summary.option.split(": ").pop() ?? saved.summary.option,
+                  date: longDate(saved.summary.date, quote.minDate),
+                  people: saved.summary.people,
+                }),
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <WhatsappLogo weight="fill" aria-hidden="true" />
+              Message us on WhatsApp
+            </a>
+          )}
         </div>
       </section>
     );
