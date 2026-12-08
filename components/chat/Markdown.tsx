@@ -6,13 +6,15 @@ import { Fragment, type ReactNode } from "react";
  */
 function inline(text: string, key: string): ReactNode[] {
   const out: ReactNode[] = [];
-  const re = /\*\*([^*]+)\*\*|\[([^\]]+)\]\((https:\/\/greedyadventures\.com[^)\s]*)\)/g;
+  // **bold**, *italic* or _italic_ (e.g. "*(subject to the operator)*"), greedyadventures.com links.
+  const re = /\*\*([^*]+)\*\*|\[([^\]]+)\]\((https:\/\/greedyadventures\.com[^)\s]*)\)|\*([^*\n]+)\*|\b_([^_\n]+)_\b/g;
   let last = 0;
   let m: RegExpExecArray | null;
   let i = 0;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1]) out.push(<strong key={`${key}-${i++}`}>{m[1]}</strong>);
+    else if (m[4] ?? m[5]) out.push(<em key={`${key}-${i++}`}>{m[4] ?? m[5]}</em>);
     else out.push(
       <a key={`${key}-${i++}`} href={m[3]} target="_blank" rel="noopener noreferrer">
         {m[2]}
@@ -25,7 +27,14 @@ function inline(text: string, key: string): ReactNode[] {
 }
 
 export function Markdown({ text }: { text: string }) {
-  const blocks = text.trim().split(/\n{2,}/);
+  // Horizontal rules ("---", "***", "___") are dropped: the chat has its own spacing.
+  const blocks = text
+    .split("\n")
+    .filter((l) => !/^\s*([-*_])(\s*\1){2,}\s*$/.test(l))
+    .join("\n")
+    .trim()
+    .split(/\n{2,}/)
+    .filter((b) => b.trim());
   return (
     <div className="gc-text">
       {blocks.map((block, b) => {
