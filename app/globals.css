@@ -52,6 +52,19 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
+  /* Pointer on everything clickable, as on the site ("button { cursor: pointer }"). Tailwind's
+     reset puts buttons back to the arrow. Disabled controls keep the arrow (or .btn's not-allowed). */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="date"]:not(:disabled),
+  label:has(> input[type="checkbox"], > input[type="radio"]),
+  video[controls] {
+    cursor: pointer;
+  }
   body {
     background: #fff;
     color: var(--ink);
