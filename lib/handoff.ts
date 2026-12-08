@@ -18,6 +18,9 @@ export const CONTACT_CLAIM = new RegExp(
     String.raw`\b(i('ve| have)|we('ve| have))\s+(already\s+|just\s+)?(reached out|contacted|notified|alerted|informed|called|messaged|passed (this|it|your \w+) (on|along)|forwarded|let (the|our) team know|asked (someone|a person|the team|our team)|connected you)`,
     // I'm calling a team member now / I'm connecting you / I'm reaching out / I am notifying
     String.raw`\b(i('m| am)|we('re| are))\s+(now\s+)?(calling|contacting|connecting you|reaching out|notifying|alerting|getting (someone|a person|a team member))`,
+    // I've brought a person into the conversation / looped in our team / arranged a call (seen live)
+    String.raw`\b(i('ve| have)|we('ve| have))\s+(already\s+|just\s+)?(brought|looped|pulled|arranged|scheduled|escalated|flagged|handed|alerted|told|requested|booked)\b[^.!?]{0,40}\b(person|someone|team|call|human|agent|staff|colleague)`,
+    String.raw`\b(i('m| am)|we('re| are))\s+(now\s+)?(bringing|looping|pulling|arranging|scheduling|escalating|handing)\b[^.!?]{0,40}\b(person|someone|team|call|human|agent|staff|colleague)`,
     // The team has been notified / someone is on their way
     String.raw`\b(team|team member|person|someone|they) (has|have) been (notified|contacted|informed|alerted|called)`,
     String.raw`\b(someone|a person|a team member|our team) is (now )?(calling|contacting|on (the|their) way)`,

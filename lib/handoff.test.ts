@@ -9,12 +9,17 @@ describe("CONTACT_CLAIM", () => {
     "I have notified our team.",
     "Our team has been notified and will call you.",
     "Someone is on their way to help.",
+    "Because these two numbers disagree, I’ve brought a person into the conversation to confirm the exact rule.",
+    "I've looped in our team.",
+    "I'm arranging a call with a team member.",
   ])("flags %s", (s) => expect(CONTACT_CLAIM.test(s.replace(/’/g, "'"))).toBe(true));
 
   it.each([
     "Leave your number in the form below and we'll call you back.",
     "Fill in the form and a real person from our team will call you.",
     "The team confirms your date on WhatsApp.",
+    "I've sent the booking request card above; the team confirms it on WhatsApp.",
+    "I've shown the Pattaya jumps. Want to talk to someone from our team?",
   ])("leaves %s alone", (s) => expect(CONTACT_CLAIM.test(s)).toBe(false));
 });
 
