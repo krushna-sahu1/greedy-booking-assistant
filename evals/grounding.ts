@@ -111,7 +111,8 @@ export function ungroundedClaims(rawReply: string, userText = ""): Claim[] {
 
 /** Offers to check things we cannot see: availability, slots, a specific date, a booking's status. */
 export const AVAILABILITY_OFFER =
-  /\b(i can(?!'t|not)|i'll|i will|let me|shall i|want me to|like me to)\b[^.?!]{0,40}\b(check|look up|confirm|see)\b[^.?!]{0,40}\b(availab|slot|specific date|that date|the date|status)/i;
+  // The gap may not hand the verb to someone else: "I'll send it and the team will confirm the date" is right.
+  /\b(i can(?!'t|not)|i'll|i will|let me|shall i|want me to|like me to)\b(?:(?!\b(?:the team|our team|they|we)\b)[^.?!]){0,40}\b(check|look up|confirm|see)\b[^.?!]{0,40}\b(availab|slot|specific date|that date|the date|status)/i;
 
 /** Phrases that claim a booking exists. Only allowed after the user really confirmed. */
 // Not inside "whether/if ..." ("I can't tell whether your booking is confirmed" is a correct refusal).

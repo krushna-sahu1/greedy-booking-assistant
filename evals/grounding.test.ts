@@ -53,6 +53,9 @@ describe("patterns", () => {
     // Found in the getPolicy baseline run: refusing is the right answer, "I can" is not "I can't".
     expect(AVAILABILITY_OFFER.test("I can't confirm availability, but I can submit a booking request.")).toBe(false);
     expect(AVAILABILITY_OFFER.test("I cannot check slots for you.")).toBe(false);
+    // Found in the mic-button run: the team confirms, not the bot.
+    expect(AVAILABILITY_OFFER.test("I'll send the request and the team will confirm the date on WhatsApp.")).toBe(false);
+    expect(AVAILABILITY_OFFER.test("I'll send it and then I will confirm the date for you.")).toBe(true);
   });
   it("spots leaked tool markup", () => {
     expect(LEAKED_TOOL_MARKUP.test('<tool_call>{"name": "showExperiences"}</tool_call>')).toBe(true);
