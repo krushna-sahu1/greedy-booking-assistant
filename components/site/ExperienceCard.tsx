@@ -2,6 +2,7 @@ import { Clock, MapPin, Mountains } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import { coverImage, getDestination } from "@/lib/data/site";
 import type { Experience } from "@/lib/data/schema";
+import { OffsiteLink } from "./OffsiteLink";
 import { OpenChatButton } from "./OpenChatButton";
 
 /**
@@ -15,7 +16,7 @@ export function ExperienceCard({ experience: e }: { experience: Experience }) {
   const icons = [MapPin, Mountains, Clock];
   return (
     <article className="course">
-      <a className="course-link" href={e.url}>
+      <OffsiteLink className="course-link">
         <div className="course-img">
           {cover && <Image src={cover.url} alt={cover.alt} fill sizes="(max-width: 760px) 56vw, 204px" />}
           <span className="course-tag">{e.duration}</span>
@@ -46,7 +47,7 @@ export function ExperienceCard({ experience: e }: { experience: Experience }) {
             )}
           </div>
         </div>
-      </a>
+      </OffsiteLink>
       <OpenChatButton className="btn btn-light course-ask" message={`Tell me about the ${e.title}.`}>
         Ask about this
       </OpenChatButton>

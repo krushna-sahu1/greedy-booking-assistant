@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { site } from "@/lib/data/site";
+import { OffsiteLink } from "./OffsiteLink";
 
 export function Stories() {
   const articles = site.home.articleSlugs
@@ -16,12 +17,12 @@ export function Stories() {
       <ul className="stories">
         {articles.map((a) => (
           <li key={a.slug} className="story">
-            <a className="story-link" href={a.url}>
+            <OffsiteLink className="story-link">
               <div className="story-img">
                 {a.image && <Image src={a.image.url} alt={a.image.alt} width={400} height={250} sizes="(max-width: 600px) 72vw, 33vw" />}
               </div>
               <h3>{a.title}</h3>
-            </a>
+            </OffsiteLink>
           </li>
         ))}
       </ul>

@@ -3,6 +3,7 @@
 import { List, X } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { openChat } from "@/lib/chat-events";
+import { OffsiteLink } from "./OffsiteLink";
 
 /** The small-screen menu (the desktop links are hidden below 960px, as on the site). */
 export function NavMenu() {
@@ -37,7 +38,7 @@ export function NavMenu() {
         <div className="nav-menu-panel">
           <a href="#destinations" onClick={() => setOpen(false)}>Destinations</a>
           <a href="#learn" onClick={() => setOpen(false)}>Learn</a>
-          <a href="https://greedyadventures.com/blog">Blog</a>
+          <OffsiteLink>Blog</OffsiteLink>
           <button
             type="button"
             onClick={() => {

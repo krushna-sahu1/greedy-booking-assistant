@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/lib/data/site";
 import { NavMenu } from "./NavMenu";
-import { SITE } from "./links";
+import { OffsiteLink } from "./OffsiteLink";
+import { RollText } from "./RollText";
 
 export function Hero() {
   const { hero, logo } = site.home;
@@ -18,13 +19,13 @@ export function Hero() {
         <nav className="nav-links" aria-label="Primary">
           <a href="#destinations">Destinations</a>
           <a href="#learn">Learn</a>
-          <a href={`${SITE}/blog`}>Blog</a>
+          <OffsiteLink>Blog</OffsiteLink>
         </nav>
         <div className="nav-end">
-          <a className="btn btn-white btn-nav" href={`${SITE}/sign-in`}>
+          <OffsiteLink className="btn btn-white btn-nav">
             <User weight="bold" />
             Sign in
-          </a>
+          </OffsiteLink>
           <NavMenu />
         </div>
       </header>
@@ -32,8 +33,12 @@ export function Hero() {
         <h1>{hero.title}</h1>
         <p className="hero-sub">{hero.subtitle}</p>
         <div className="hero-btns">
-          <a className="btn btn-white" href="#destinations">Destinations</a>
-          <a className="btn btn-dark" href="#learn">Learn</a>
+          <a className="btn btn-white" href="#destinations">
+            <RollText>Destinations</RollText>
+          </a>
+          <a className="btn btn-dark" href="#learn">
+            <RollText>Learn</RollText>
+          </a>
         </div>
       </div>
       <a className="hero-scroll" href="#destinations" aria-label="Scroll to destinations">

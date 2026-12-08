@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { destinationCard, site } from "@/lib/data/site";
-import { SITE } from "./links";
+import { OffsiteLink } from "./OffsiteLink";
 import { ScrollRow } from "./ScrollRow";
 
 export function Destinations() {
@@ -16,7 +16,7 @@ export function Destinations() {
           const card = destinationCard(d);
           const photo = d.cardImage ?? d.image;
           return (
-            <a key={d.slug} className="place" href={`${SITE}/destinations/${d.slug}`}>
+            <OffsiteLink key={d.slug} className="place">
               {photo && <Image className="place-img" src={photo.url} alt={photo.alt} fill sizes="(max-width: 600px) 44vw, 200px" />}
               <div className="place-body">
                 {d.flag && <Image className="place-flag" src={d.flag} alt="" width={20} height={20} unoptimized />}
@@ -36,7 +36,7 @@ export function Destinations() {
                   )}
                 </dl>
               </div>
-            </a>
+            </OffsiteLink>
           );
         })}
       </ScrollRow>

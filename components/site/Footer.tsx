@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { site } from "@/lib/data/site";
-import { SITE } from "./links";
+import { OffsiteLink } from "./OffsiteLink";
 import { OpenChatButton } from "./OpenChatButton";
 
 export function Footer() {
@@ -15,9 +15,7 @@ export function Footer() {
         <div>
           <h4>Destinations</h4>
           {site.destinations.map((d) => (
-            <a key={d.slug} href={d.url}>
-              {d.name}
-            </a>
+            <OffsiteLink key={d.slug}>{d.name}</OffsiteLink>
           ))}
         </div>
         <div>
@@ -27,16 +25,16 @@ export function Footer() {
         </div>
         <div>
           <h4>Help</h4>
-          <a href={`${SITE}/cancellations`}>Cancellations</a>
-          <a href={`${SITE}/bookings`}>My bookings</a>
-          <a href={`${SITE}/account`}>My account</a>
+          <OffsiteLink>Cancellations</OffsiteLink>
+          <OffsiteLink>My bookings</OffsiteLink>
+          <OffsiteLink>My account</OffsiteLink>
         </div>
       </div>
       <div className="footer-bottom">
         <span>© 2026 Greedy Adventures</span>
         <nav aria-label="Legal">
-          <a href={`${SITE}/privacy`}>Privacy</a>
-          <a href={`${SITE}/terms`}>Terms</a>
+          <OffsiteLink>Privacy</OffsiteLink>
+          <OffsiteLink>Terms</OffsiteLink>
         </nav>
         <span>By Greedy Adventures</span>
       </div>
