@@ -80,3 +80,16 @@ yes fix the waiver. the bot should never add forms or documents or requirements 
 ```text
 since the site doesn't have a whatsapp number take the whatsapp feature out completely, the code, the env var and anything about it in the docs. after that add one last feature: a mic button in the chat input so people can speak instead of typing using the browser's built in speech recognition and nothing paid. what they say fills the text box and they press send themselves. hide the button in browsers that don't support it like firefox, make it obvious when it's listening and keep it matching the site's design with no sparkle icons. then test it in the browser, run the evals and tests, push to github so vercel deploys and let me know once the live site has everything
 ```
+
+## 9 · 2026-12-08T17:56:11.876Z
+<!-- prompt-id: 8355f34e-ab7a-44be-a066-c80265582c81 session: 71809260-dd7b-4dc3-a361-4e3a2774b089 source: hook -->
+
+```text
+fix these only
+the bot says "ive reached out to a person who will call you back" but nothing actually gets sent untill the user fills the form and hits call me back. so it should never say we contacted someone, just tell them to fill this in and we'll call them
+age thing, it says terms need 18+ but the terms actually allow 12+ with a guardian. so just say 12+ with parent or guardian consent
+when i asked for the cheapest jump in pattaya it showed 3 cards. only show the one card that actually answers the question
+on mobile theres a big empty gap under the shorter cards in the chat
+add hover effects where the original site has them, compare it with greedyadventures.com
+the sign in button goes to the real greedyadventures.com, make it not clickable. also check if theres other links going to the real site too, push it and check on the live site
+```
