@@ -89,6 +89,9 @@
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   transition: background 0.2s, transform 0.2s, scale 0.15s ease-out;
+  &:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
   &:not(:disabled):active {
     scale: 0.96;
   }

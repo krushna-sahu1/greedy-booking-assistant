@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { site } from "@/lib/data/site";
 import { OpenChatButton } from "./OpenChatButton";
+import { RollText } from "./RollText";
 
 export function Finale() {
   const image = site.home.finaleImage;
@@ -14,7 +15,9 @@ export function Finale() {
             Ask away.
           </h2>
           <p>The questions first-timers ask most. Anything else, leave your number and a real person calls you back.</p>
-          <OpenChatButton className="btn btn-dark btn-wa">Ask us anything</OpenChatButton>
+          <OpenChatButton className="btn btn-dark btn-wa">
+            <RollText>Ask us anything</RollText>
+          </OpenChatButton>
         </div>
         {image && (
           <div className="finale-photo">

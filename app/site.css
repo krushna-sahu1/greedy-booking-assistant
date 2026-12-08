@@ -177,12 +177,24 @@
   display: grid; place-items: center; color: #fff; background: #ffffff40; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
 }
 
+/* ---------- rolling button labels (RollText), values from the site's .roll rules ---------- */
+.roll { position: relative; display: inline-block; overflow: hidden; vertical-align: top; line-height: 1.3; }
+.roll-text { display: block; }
+.roll::after { content: attr(data-label) / ""; position: absolute; top: 100%; left: 0; width: 100%; text-align: center; white-space: nowrap; }
+.roll-text, .roll::after { transition: transform .45s cubic-bezier(.2, 0, 0, 1); }
+@media (hover: hover) { .btn:hover .roll-text, .btn:hover .roll::after { transform: translateY(-100%); } }
+.btn:focus-visible .roll-text, .btn:focus-visible .roll::after { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover .roll-text, .btn:hover .roll::after, .btn:focus-visible .roll-text, .btn:focus-visible .roll::after { transform: none; }
+}
+
 /* ---------- stories ---------- */
 .stories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin: var(--head-gap) 0 0; padding: 0; list-style: none; }
 .story { min-width: 0; }
 .story-link { display: block; border-radius: 16px; }
 .story-img { overflow: hidden; aspect-ratio: 16 / 10; border-radius: 16px; background: var(--mist); }
-.story-img img { width: 100%; height: 100%; object-fit: cover; }
+.story-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+.story-link:hover .story-img img { transform: scale(1.05); }
 .story h3 {
   display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 12px;
   font-size: 17px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; text-wrap: pretty;
