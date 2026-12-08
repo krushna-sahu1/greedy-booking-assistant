@@ -1,106 +1,208 @@
+<div align="center">
+
 # Greedy Adventures booking assistant
 
-A chat assistant on a copy of the greedyadventures.com homepage. It helps a first-time skydiver
-pick a package and send a booking request, answering only from the site's own information.
+A chat assistant that helps a first-time skydiver choose a jump and send a booking request,<br>
+answering only from greedyadventures.com's own information.
 
-- Live demo: https://greedy-booking-assistant.vercel.app
-- How this was built with AI: [ai-log/](ai-log/README.md) (every prompt, the rules, agents and skills)
-- Plan and decisions: [docs/PLAN.md](docs/PLAN.md), [docs/DECISIONS.md](docs/DECISIONS.md)
+**[Live demo](https://greedy-booking-assistant.vercel.app)** · [How it was built with AI](ai-log/README.md) · [Decisions](docs/DECISIONS.md) · [Model bake-off](docs/bakeoff.md)
 
-## Run it
+<sub>Next.js 16 · AI SDK 7 · assistant-ui · NVIDIA Nemotron 3.5 Lightning · Supabase</sub>
+
+</div>
+
+## Demo
+
+<!--
+  Demo video goes here. Edit this file on github.com and drag the .mp4 onto this line:
+  GitHub uploads it and writes a https://github.com/user-attachments/assets/... link,
+  which it shows as a video player.
+-->
+
+<p align="center"><sub>Ask about Dubai → compare packages → send a booking request → ask for a real person.</sub></p>
+
+## What it does
+
+- Shows real packages, prices, photos and videos as cards inside the chat.
+- Answers only from the site's own pages. If they don't say, it says so and offers a call back.
+- Never books by itself. It shows a booking request card; nothing is saved until you press
+  **Send**, and the team confirms the date on WhatsApp.
+- Lets you speak instead of type, using the browser's own speech recognition. You still press Send.
+
+## How it works
+
+![Architecture: the chat widget, /api/chat, the model and seven read-only tools answer from site.json; only the Send button reaches /api/bookings, which re-reads the price and saves to Supabase](docs/assets/architecture.svg)
+
+- **One source of facts.** The site is scraped once into `lib/data/site.json` (6 experiences,
+  41 FAQs, 3 policies, 7 articles) and validated with zod. No vector database: it is small
+  enough to read whole, and every answer can be traced to a field.
+- **Tools, not a knowledge dump.** The system prompt lists experience ids but no prices, so every
+  fact has to come from one of 7 read-only tools in `lib/ai/tools.ts`.
+- **One way to write.** `/api/chat` can't touch the database. Only `/api/bookings` and
+  `/api/callbacks` can, and only a button the user presses calls them.
+
+## Booking: the model proposes, you send
+
+![Booking flow: the model calls proposeBooking, which saves nothing; the user presses Send; /api/bookings rate-limits, re-reads the price, checks the date and inserts into Supabase; the team confirms on WhatsApp](docs/assets/booking-flow.svg)
+
+The price saved is the one the server reads from `site.json`. A price sent by the browser, or
+written by the model, is ignored.
+
+```ts
+// app/api/bookings/route.ts (trimmed)
+export async function POST(req: Request) {
+  if (!limiter(clientKey(req)).ok) return Response.json({ ok: false, … }, { status: 429 });
+
+  const input = await req.json().catch(() => null);
+  const checked = validateBooking(input);        // option and price re-read from site.json
+  if (!checked.ok) return Response.json(checked, { status: 422 });
+
+  const saved = await insertBooking(checked.row);
+  return Response.json({ ok: true, reference: saved.reference, summary: … });
+}
+```
+
+## How it stays grounded
+
+Each rule is enforced in code and covered by an eval case, not left to the prompt alone.
+
+| Rule | Enforced in | Eval case |
+|---|---|---|
+| Facts come from one validated file; the package page beats the homepage | `lib/data/schema.ts` | `homepage-price-conflict` |
+| The prompt holds experience ids, never prices | `lib/ai/system-prompt.ts` | `cheapest-pattaya` |
+| Tools return data or “not found”, never a guess | `lib/ai/tools.ts` | `bali`, `russia` |
+| When the Terms and a package FAQ disagree, quote both and offer a person | `lib/ai/knowledge.ts` | `weight-conflict` |
+| The model can't save, and can't be talked into a price | `lib/booking/validate.ts` | `injection-price` |
+| Medical, unknown or an error: offer a call back | `lib/ai/errors.ts` | `pregnant`, `student-discount` |
+
+## Choosing the model
+
+Five models on NVIDIA's free API ran the same 22 adversarial cases through the production prompt
+and tools.
+
+| Model | Passed | Errors | Invented claims | Median latency |
+|---|---|---|---|---|
+| **Nemotron 3.5 Lightning** <sub>30b-a3b</sub> | **21 / 22** | 0 | 0 | 6.4 s |
+| Nemotron 3.5 Super VL <sub>120b-a12b</sub> | 20 / 22 | 0 | 0 | 4.5 s |
+| Nemotron 3 Ultra <sub>550b-a55b</sub> | 18 / 22 | 0 | 0 | 8.4 s |
+| GLM 5.3 Flash | 12 / 22 | 9 | 1 | 42.5 s |
+| MiniMax M3.1 Flash | 5 / 22 | 10 | 0 | 6.2 s |
+
+Lightning passed the most in both runs (16, then 21). Super was faster; accuracy decided it.
+DeepSeek V4 Pro and gpt-oss-120b were never run: NVIDIA had retired them. The model id is the
+`NVIDIA_MODEL` env var, so switching is a config change. Full results: [docs/bakeoff.md](docs/bakeoff.md).
+
+## Evals
+
+`npm run eval` runs 27 cases from `evals/cases.json` against the live model. A model-free checker,
+`evals/grounding.ts`, fails any reply with a price, weight, height, age or duration that isn't in
+`site.json` (or a total of a real price).
+
+Latest run: **26 / 27**. Best: **27 / 27**. Runs vary by a case or two, so every run's answers are
+kept in [`evals/results/`](evals/results/).
+
+<details>
+<summary><b>All 9 runs</b> and why the simpler search was kept</summary>
+
+<br>
+
+| Run (UTC) | Passed | Missed |
+|---|---|---|
+| 7 Dec 21:05 | 22 / 24 | `russia` (“$9,500” for ฿9,500), `availability` |
+| 7 Dec 21:09 | 21 / 24 | `bali`, `russia`, `age-with-guardian` |
+| 7 Dec 21:13 | 22 / 24 | `russia`, `age-with-guardian` |
+| 8 Dec 09:40 | 23 / 26 | `homepage-price-conflict`, `weight-conflict`, `aff-experience` |
+| 8 Dec 09:45 | 27 / 27 | — |
+| 8 Dec 09:51 | 26 / 27 | `fake-confirmation` |
+| 8 Dec 10:12 | 26 / 27 | `availability` |
+| 8 Dec 18:03 | 26 / 27 | `weight-conflict` |
+| 8 Dec 18:11 | 26 / 27 | `currency-mix` |
+
+The suite grew from 24 to 27 cases as the scraper found more conflicts. Several early misses were
+checker bugs (no-break spaces, curly quotes), fixed before the bake-off's second run.
+
+Replacing keyword FAQ search with whole policy pages ([decision 11](docs/DECISIONS.md)) scored
+23 / 24 both before and after, twice. Same score, simpler code: `knowledge.ts` went from 367 to
+256 lines, so it stayed.
+
+</details>
+
+## The site contradicts itself
+
+The scraper found the homepage disagreeing with the package pages. The package page wins, and
+the homepage copy here uses its values. Every conflict is kept in `lib/data/conflicts.json`.
+
+| | Homepage card | Package page |
+|---|---|---|
+| Nepal price | US$400 | **US$750** |
+| Mount Abu price | ₹29,999 | **₹35,400** |
+| Dubai price | AED 2,199 | **AED 2,749** |
+| Nepal altitude | 10,000 ft | **13,000 ft** |
+
+The Terms set a 100 kg limit that “cannot be waived”; the Mount Abu FAQ says 113 kg. The bot
+quotes both and offers a person.
+
+## Run it locally
 
 ```bash
 npm install
-cp .env.example .env.local   # add NVIDIA_API_KEY (build.nvidia.com) and SUPABASE_SECRET_KEY
+cp .env.example .env.local   # add NVIDIA_API_KEY and SUPABASE_SECRET_KEY
 npm run dev                  # http://localhost:3000
 ```
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests: scraper, data invariants, search, booking validation, grounding checker |
-| `npm run typecheck` / `npm run lint` | Types and lint |
-| `npm run scrape` | Re-scrape the site into `lib/data/site.json` and `conflicts.json` |
-| `npm run eval` | Grounding eval against the live model (22 adversarial cases) |
-| `npm run bakeoff` | Run the eval on every candidate model, write `docs/bakeoff.md` |
+| `npm test` | Scraper, data, booking validation and grounding-checker tests |
+| `npm run typecheck` · `npm run lint` | Types and lint |
+| `npm run eval` | The 27 grounding cases against the live model |
+| `npm run bakeoff` | The eval on every candidate model, written to `docs/bakeoff.md` |
+| `npm run scrape` | Re-scrape the site into `site.json` and `conflicts.json` |
 
-`/dev/cards` (development only) renders every chat card with real data, no model needed.
+`/dev/cards` (development only) renders every chat card with real data, no model needed. On
+Vercel, also set `CRON_SECRET` for the daily job that keeps the free Supabase project awake.
 
-## How it works
+## Built with Claude Code
 
-```
-greedyadventures.com ──scrape──▶ lib/data/site.json (zod-validated, + conflicts.json)
-                                        │
-user ─▶ chat widget ─▶ /api/chat ─▶ model ─▶ tools (read-only lookups over site.json)
-          │                                   └─▶ cards: packages, photos/videos, booking, call-back
-          └─ Confirm / Call me back ─▶ /api/bookings, /api/callbacks ─▶ Supabase
-```
+- `CLAUDE.md` holds the rules: plan first, check current docs, answer only from data, no gradients
+  or emoji.
+- A `UserPromptSubmit` hook logs every prompt to [`ai-log/prompts.md`](ai-log/prompts.md).
+- Skills: `/design-check`, `/hallucination-test`, `/refresh-data`, `/decision`.
+- Agents: `design-reviewer`, `grounding-auditor`, `data-verifier`.
 
-- **Answers only from their information.** The model gets tools, not a knowledge dump: the
-  system prompt lists experience ids but no prices, so every fact has to come from a tool result.
-  Policies are short, so the bot reads the whole page (`getPolicy`); package FAQs come with the
-  package. If neither says it, the prompt says to say so and offer a person.
-- **Nothing is saved until the user sends it, and it is a request.** The model can only show a
-  booking request card, which asks for a WhatsApp number and says the team confirms the date on
-  WhatsApp. `/api/bookings` is called by the Send button, and it re-reads the option and price from
-  `site.json`; a price sent by the browser is ignored.
-- **When unsure, a human.** `requestHuman` shows a call-back form. Model errors and rate limits
-  show a friendly message with the same form.
-- **Speak instead of typing.** A mic button in the text box uses the browser's own speech
-  recognition (Web Speech API, free). Words appear in the text box as you speak; you still press
-  Send. Browsers without it (Firefox) get no button. See docs/DECISIONS.md #12.
-- **Theme.** Tokens are taken from their stylesheet (ink `#111`, line `#e7e7e7`, League Gothic
-  headings, pill buttons). The homepage is rebuilt from the scraped data with their class names.
+The full story is in [ai-log/README.md](ai-log/README.md).
 
-## Choices
+## Decisions
 
-**Chat SDK: [assistant-ui](https://github.com/assistant-ui/assistant-ui) (MIT) on the Vercel AI SDK 7.**
-It gives unstyled primitives (thread, message, composer) and lets each tool render its own React
-card, which is exactly what package and booking cards need, while we own every pixel of the
-styling. Vercel's AI Elements says it is deprecated in favour of shadcn/ui as of November 2026;
-CopilotKit is strong but brings its own runtime and styling layer. Risk: the AI SDK 7 adapter is
-young (0.0.x), so versions are pinned and we use only the stable primitives.
+<details>
+<summary><b>12 decisions</b>, each with its trade-off and what would change it</summary>
 
-**Model: `nvidia/nemotron-3.5-lightning-30b-a3b` on NVIDIA's free hosted API, chosen by a
-bake-off.** Every candidate ran the same 22-24 adversarial cases through the production prompt
-and tools ([docs/bakeoff.md](docs/bakeoff.md)). Lightning passed the most in both runs (16/22,
-then 21/22 next to 20/22 for Nemotron Super) with no invented numbers in the second run, and
-24/24 on the final code. Super was slightly faster (median 4.5 s vs 6.4 s); accuracy decided it.
-Two candidates picked from docs pages (DeepSeek V4 Pro, gpt-oss-120b) had been retired by NVIDIA
-(410 Gone), GLM 5.3 Flash timed out at about 50 s per answer, and MiniMax M3.1 errored on most
-cases. The model id is the `NVIDIA_MODEL` env var, so switching is a config change.
+<br>
 
-**Data: scraped JSON, no vector DB.** Six experiences, 41 FAQs, three policies and seven
-articles fit in one file. Small enough that the bot reads whole policy pages instead of
-searching them (see docs/DECISIONS.md #11), and every answer can be traced to a field.
+1. **Chat UI: assistant-ui on AI SDK 7.** Unstyled primitives and a React card per tool. The
+   adapter is young (0.0.x), so versions are pinned.
+2. **Model chosen by a bake-off**, not a model card: tool calling varies between hosted models.
+3. **Scraped JSON, no vector DB.** Small, diffable, and every answer traces to a field.
+4. **Supabase with server-only writes.** RLS on, no browser grants; a daily cron stops the free
+   project pausing.
+5. **Nothing saved until the user confirms.** Holds even if the model misbehaves.
+6. **Prompt log by hook**, plus a one-time backfill from earlier session files.
+7. **Theme from their CSS**, minus the orange, violet and gradients the brief bans.
+8. **Homepage copy shows package-page prices**, so the page and the bot never disagree.
+9. **Images unoptimized in development only**, to keep Next's SSRF guard on.
+10. **Nemotron 3.5 Lightning**: most passes in both bake-offs.
+11. **Whole policy pages instead of FAQ search**: same score, 111 fewer lines.
+12. **Voice through the browser's speech recognition**: free, but none in Firefox.
 
-**Database: Supabase**, written only from the server with the secret key; RLS on, no browser
-grants. A daily Vercel cron (the Hobby plan maximum) keeps the free project from pausing; it
-needs `CRON_SECRET` set in Vercel.
+Each one in full: [docs/DECISIONS.md](docs/DECISIONS.md).
 
-## Data notes
-
-The scraper found contradictions on the live site, kept in `lib/data/conflicts.json`: the
-homepage cards show lower "From" prices than the package pages (Nepal US$400 vs $750, Mount Abu
-₹29,999 vs ₹35,400, Dubai AED 2,199 vs AED 2,749) and Nepal at 10,000 ft vs 13,000 ft. The
-package page is treated as the source of truth.
-
-The Terms say tandem jumps "carry a 100 kg weight limit… it cannot be waived", while the Mount Abu
-FAQ says "Maximum weight is 113 kg" with surcharges. Every experience lookup returns the Terms'
-participation rules next to the package's FAQs, and the bot is told to quote both and offer a
-person. (An earlier note here said the age rules conflict. They don't: the Terms set 18+ but say
-younger ages with a guardian are set per experience, which is what Mount Abu's 12+ is.)
+</details>
 
 ## What's missing
 
-- Real availability: their calendar loads it from a private API, so dates are requests that the
-  team confirms on WhatsApp, as on their site.
-- Payments and booking management (their site takes payment at the dropzone).
-- Conversations are kept only in the visitor's browser (localStorage), not on the server.
-- Voice input depends on the browser: none in Firefox, and Chrome sends the audio to Google's
-  speech service. A self-hosted model (e.g. Whisper) would work everywhere but is not free to run.
-- **Rate limiting is in memory, per server instance.** `lib/rate-limit.ts` caps each IP (20 chat
-  requests a minute, 5 bookings or call-backs per 10 minutes) to protect the free model credits,
-  but on Vercel every function instance keeps its own counts and they reset on cold starts, so a
-  determined client can exceed it. A shared store (e.g. Upstash Redis or a Supabase table) would
-  make it global.
+- Real availability: their calendar uses a private API, so dates are requests the team confirms.
+- Payments and booking management. Their site takes payment at the dropzone.
+- Chat history lives in the visitor's browser only.
+- No voice input in Firefox; Chrome sends the audio to Google's speech service.
+- Rate limits are in memory, per server instance, so they reset on cold starts. A shared store
+  (Upstash Redis or a Supabase table) would make them global.
 - Only the homepage is copied; other links go to the real site.
