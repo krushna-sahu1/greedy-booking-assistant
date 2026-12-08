@@ -29,7 +29,9 @@ export async function runChat({ messages, confirmed = [], model = modelId(), now
     tools,
     stopWhen: isStepCount(6),
     temperature: 0.2,
-    maxOutputTokens: 1200,
+    // Reasoning tokens count too: at 1200 a two-part answer (weight + age) was cut mid-sentence
+    // before the model reached its requestHuman call.
+    maxOutputTokens: 2400,
     maxRetries: 1,
     // Retry a step once if the provider fails mid-stream (seen on the live site): completed tool
     // results are kept, only the failed model step reruns.

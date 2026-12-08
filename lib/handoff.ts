@@ -34,7 +34,7 @@ export const CONTACT_CLAIM = new RegExp(
  */
 // Narrow on purpose: "the team confirms your date on WhatsApp" (every booking reply) must not match.
 export const PROMISES_PERSON =
-  /\b(call[ -]?back|call you|calling (a|our|the|someone)|real person|(speak|talk) (to|with) (a person|someone|a human|a team member|our team)|connect(ing)? you (to|with)|a (person|team member|human) (will|can|is going to))\b/i;
+  /\b(call[ -]?back|call you|calling (a|our|the|someone)|real person|(speak|talk) (to|with) (a person|someone|a human|a team member|our team)|connect(ing)? you (to|with)|a (person|team member|human) (will|can|is going to|from|on|to)|(need|get|ask|have) (a person|someone from|a team member|one of our team))\b/i;
 
 const normalise = (s: string) => s.replace(/[‘’ʼ]/g, "'");
 

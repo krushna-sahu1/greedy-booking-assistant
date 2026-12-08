@@ -50,6 +50,8 @@ describe("promisesPerson", () => {
     "I'm calling a team member now, the call back form will appear below.",
     "A person will confirm your weight.",
     "Want to talk to someone from our team? I can arrange a call-back.",
+    // A reply cut off mid-sentence on the live site, before the requestHuman call.
+    "Because the weight-limit information differs, I need a person from the",
   ])("true for %s", (s) => expect(promisesPerson(s)).toBe(true));
 
   it.each([
