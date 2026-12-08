@@ -13,13 +13,12 @@ answering only from greedyadventures.com's own information.
 
 ## Demo
 
-<!--
-  Demo video goes here. Edit this file on github.com and drag the .mp4 onto this line:
-  GitHub uploads it and writes a https://github.com/user-attachments/assets/... link,
-  which it shows as a video player.
--->
+<p align="center">
+  <a href="docs/assets/demo.mp4"><img src="docs/assets/demo.gif" width="100%" alt="Demo: the assistant shows the Palm Tandem Skydive package and price, then photos and jump videos, then fills in a booking request for 2 people and sends it"></a>
+</p>
 
-<p align="center"><sub>Ask about Dubai → compare packages → send a booking request → ask for a real person.</sub></p>
+<p align="center"><a href="docs/assets/demo.mp4"><b>▶ Watch with sound</b></a> (29 s)<br>
+<sub>Real packages and prices → photos and jump videos → a booking request in a few taps → request sent.</sub></p>
 
 ## What it does
 
