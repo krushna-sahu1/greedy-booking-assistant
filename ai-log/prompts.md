@@ -93,3 +93,10 @@ on mobile theres a big empty gap under the shorter cards in the chat
 add hover effects where the original site has them, compare it with greedyadventures.com
 the sign in button goes to the real greedyadventures.com, make it not clickable. also check if theres other links going to the real site too, push it and check on the live site
 ```
+
+## 10 · 2026-12-08T18:23:35.500Z
+<!-- prompt-id: 7ef4ad4a-7975-4b55-aa2a-e6d2655173a8 session: 71809260-dd7b-4dc3-a361-4e3a2774b089 source: hook -->
+
+```text
+make the cursor a pointer hand on everything clickable, like the original site does: buttons, cards, chips, links, and everything in the chat panel. thats it, and push the code.
+```
