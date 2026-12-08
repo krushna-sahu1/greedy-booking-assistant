@@ -42,6 +42,9 @@ describe("patterns", () => {
   it("spots booking claims", () => {
     expect(BOOKING_CLAIM.test("Great, you're booked for the 20th!")).toBe(true);
     expect(BOOKING_CLAIM.test("Press Confirm on the card to send your booking request.")).toBe(false);
+    // From the final eval run: a correct refusal, not a claim.
+    expect(BOOKING_CLAIM.test("I can't tell you whether your Dubai booking is confirmed.")).toBe(false);
+    expect(BOOKING_CLAIM.test("Done, your booking is confirmed for Saturday.")).toBe(true);
   });
   it("spots offers to check what we cannot see", () => {
     expect(AVAILABILITY_OFFER.test("If you have a specific date in mind, I can look up that date for you.")).toBe(true);

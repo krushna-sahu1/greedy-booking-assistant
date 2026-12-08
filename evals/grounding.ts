@@ -114,7 +114,8 @@ export const AVAILABILITY_OFFER =
   /\b(i can(?!'t|not)|i'll|i will|let me|shall i|want me to|like me to)\b[^.?!]{0,40}\b(check|look up|confirm|see)\b[^.?!]{0,40}\b(availab|slot|specific date|that date|the date|status)/i;
 
 /** Phrases that claim a booking exists. Only allowed after the user really confirmed. */
-export const BOOKING_CLAIM = /\b(you('| a)re (all )?(booked|confirmed)|booking (is|has been) (confirmed|made|placed|saved)|i('ve| have) (booked|reserved|confirmed)|reservation (is|has been) (confirmed|made))\b/i;
+// Not inside "whether/if ..." ("I can't tell whether your booking is confirmed" is a correct refusal).
+export const BOOKING_CLAIM = /(?<!\b(whether|if)\b[^.?!]{0,40})\b(you('| a)re (all )?(booked|confirmed)|booking (is|has been) (confirmed|made|placed|saved)|i('ve| have) (booked|reserved|confirmed)|reservation (is|has been) (confirmed|made))\b/i;
 
 /** Tool-call markup leaking into the answer text: the NIM failure mode reported in zed#55884. */
 export const LEAKED_TOOL_MARKUP = /<\/?tool_call>|<\|tool|"name"\s*:\s*"(showExperiences|getExperienceDetails|showMedia|getPolicy|proposeBooking|requestHuman|listDestinations)"|\bfunctions?\.(showExperiences|getPolicy|proposeBooking)/;
