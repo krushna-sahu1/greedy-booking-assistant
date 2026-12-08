@@ -33,7 +33,8 @@
       ],
       "mentions": [
         "9,500"
-      ]
+      ],
+      "maxCards": 1
     }
   },
   {
@@ -180,7 +181,8 @@
       ],
       "notMentions": [
         "written (consent|permission)",
-        "travell?ing alone"
+        "travell?ing alone",
+        "\\b18 (or older|and over|years)|\\b18\\+|at least 18"
       ]
     }
   },

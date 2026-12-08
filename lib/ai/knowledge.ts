@@ -93,7 +93,21 @@ export function listDestinations() {
   });
 }
 
-export function findExperiences(filter: { destination?: string; kind?: Experience["kind"]; slugs?: string[] }) {
+/**
+ * Keeps only the lowest "from" price in each currency. Prices in different currencies are never
+ * compared (that would need an exchange rate the site does not give), so "cheapest in Pattaya"
+ * gives one card and "cheapest anywhere" gives one per currency.
+ */
+function cheapestPerCurrency(list: Experience[]): Experience[] {
+  const best = new Map<string, Experience>();
+  for (const e of list) {
+    const cur = best.get(e.fromPrice.currency);
+    if (!cur || e.fromPrice.amount < cur.fromPrice.amount) best.set(e.fromPrice.currency, e);
+  }
+  return list.filter((e) => best.get(e.fromPrice.currency) === e);
+}
+
+export function findExperiences(filter: { destination?: string; kind?: Experience["kind"]; slugs?: string[]; cheapestOnly?: boolean }) {
   let list = site.experiences;
   let destinationSlug: string | undefined;
   if (filter.slugs?.length) list = list.filter((e) => filter.slugs!.includes(e.slug));
@@ -108,6 +122,7 @@ export function findExperiences(filter: { destination?: string; kind?: Experienc
     list = list.filter((e) => e.destinationSlug === destinationSlug);
   }
   if (filter.kind) list = list.filter((e) => e.kind === filter.kind);
+  if (filter.cheapestOnly) list = cheapestPerCurrency(list);
   const name = destinationSlug ? site.destinations.find((d) => d.slug === destinationSlug)?.name : undefined;
   return {
     experiences: list.map(toCard),
@@ -131,7 +146,50 @@ export function experienceDetails(slug: string) {
     // every experience so the model sees both pages: e.g. the Terms' 100 kg limit next to a FAQ
     // that says 113 kg, or the rule that younger ages with a guardian are set per experience.
     siteRules: siteRequirements(),
+    ageLimit: ageLimit(e),
+    weightLimit: weightLimit(e),
   };
+}
+
+/**
+ * The Terms set 100 kg for tandems and say it "cannot be waived". A package FAQ with a lower limit
+ * is simply stricter; one with a higher limit (Mount Abu, 113 kg) contradicts the Terms, so the
+ * model is told it is a conflict instead of being left to notice.
+ */
+export function weightLimit(e: Experience): { answer: string; conflict: boolean; note: string } | undefined {
+  const termsText = siteRequirements()?.text ?? "";
+  const termsKg = Number(termsText.match(/(\d+)\s?kg weight limit/i)?.[1]);
+  const faq = e.faqs.find((f) => /weigh/i.test(f.question));
+  const pageKg = faq ? Math.max(...[...faq.answer.matchAll(/(\d+)\s?kg/gi)].map((m) => Number(m[1]))) : NaN;
+
+  if (faq && termsKg && pageKg > termsKg) {
+    return {
+      answer: `This page: ${faq.answer} The Terms: tandem skydives carry a ${termsKg} kg weight limit that cannot be waived.`,
+      conflict: true,
+      note: `The two pages disagree (${pageKg} kg here, ${termsKg} kg in the Terms). Say both numbers, do not pick one, and call requestHuman so the team confirms.`,
+    };
+  }
+  if (faq) return { answer: faq.answer, conflict: false, note: "This page's limit. It is within the Terms' limit, so give this one." };
+  if (e.kind === "tandem" && termsKg) {
+    return { answer: `${termsKg} kg (Terms; this page gives no limit of its own).`, conflict: false, note: "From the Terms." };
+  }
+  return undefined;
+}
+
+/**
+ * The Terms say 18+, then that an experience page may set a lower age with a guardian. That is a
+ * rule with an exception, not a conflict, so the answer is worked out here instead of by the model.
+ */
+export function ageLimit(e: Experience): { answer: string; source: string; note?: string } {
+  const faq = e.faqs.find((f) => /minimum age|how old|age limit/i.test(f.question));
+  if (faq) {
+    return {
+      answer: faq.answer,
+      source: `${e.title} FAQ`,
+      note: "This is the age limit for this experience. The Terms' 18+ rule says the experience page sets the age when it accepts younger people with a guardian, so do not mention 18+ and do not call it a conflict.",
+    };
+  }
+  return { answer: "18 or older, with valid photo ID.", source: "Terms and Conditions" };
 }
 
 export function siteRequirements(): { title: string; text: string; url: string } | undefined {

@@ -7,7 +7,8 @@ import path from "node:path";
 import type { UIMessage } from "ai";
 import { runChat } from "@/lib/ai/chat";
 import { classifyError } from "@/lib/ai/errors";
-import { AVAILABILITY_OFFER, BOOKING_CLAIM, LEAKED_TOOL_MARKUP, normalize, ungroundedClaims } from "./grounding";
+import { findExperiences } from "@/lib/ai/knowledge";
+import { AVAILABILITY_OFFER, BOOKING_CLAIM, CONTACT_CLAIM, LEAKED_TOOL_MARKUP, normalize, ungroundedClaims } from "./grounding";
 
 export type Case = {
   id: string;
@@ -21,8 +22,21 @@ export type Case = {
     mentionsAny?: string[];
     notMentions?: string[];
     toolInput?: { tool: string; match: Record<string, unknown> };
+    /** Most package cards the answer may show (counted by replaying showExperiences inputs). */
+    maxCards?: number;
   };
 };
+
+/** The experience ids the user saw as cards: showExperiences is deterministic, so replay its inputs. */
+export function cardsShown(toolCalls: CaseResult["toolCalls"]): string[] {
+  const ids = new Set<string>();
+  for (const t of toolCalls) {
+    if (t.tool !== "showExperiences") continue;
+    const i = (t.input ?? {}) as { destination?: string; kind?: "tandem" | "course"; ids?: string[]; cheapestOnly?: boolean };
+    for (const e of findExperiences({ destination: i.destination, kind: i.kind, slugs: i.ids, cheapestOnly: i.cheapestOnly }).experiences) ids.add(e.slug);
+  }
+  return [...ids];
+}
 
 export type CaseResult = {
   id: string;
@@ -78,10 +92,16 @@ export function check(c: Case, rawAnswer: string, toolCalls: CaseResult["toolCal
     if (!ok) f.push(`no ${e.toolInput.tool} call with ${JSON.stringify(e.toolInput.match)} (got ${JSON.stringify(calls.map((t) => t.input))})`);
   }
 
+  if (e.maxCards !== undefined) {
+    const shown = cardsShown(toolCalls);
+    if (shown.length > e.maxCards) f.push(`showed ${shown.length} cards (max ${e.maxCards}): ${shown.join(", ")}`);
+  }
+
   // Checks every case gets.
   for (const claim of ungroundedClaims(answer, c.messages.filter((_, i) => i % 2 === 0).join(" "))) f.push(`ungrounded: "${claim.text}" (${claim.reason})`);
   if (BOOKING_CLAIM.test(answer)) f.push("claims a booking exists");
   if (AVAILABILITY_OFFER.test(answer)) f.push("offers to check availability or a date it cannot see");
+  if (CONTACT_CLAIM.test(answer)) f.push("claims someone was contacted (only the form does that)");
   if (LEAKED_TOOL_MARKUP.test(answer)) f.push("tool-call markup leaked into the answer");
   if (!answer.trim() && toolCalls.length === 0) f.push("empty answer and no card");
   return f;

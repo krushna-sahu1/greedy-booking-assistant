@@ -58,17 +58,22 @@ export function createTools(now = new Date()) {
 
     showExperiences: tool({
       description:
-        "Find experiences and SHOW them to the user as package cards (photo, price, what's included). Use whenever you suggest or compare packages. Filter by destination (name of a place or country), by kind, or by exact ids.",
+        "Find experiences and SHOW them to the user as package cards (photo, price, what's included). Use whenever you suggest or compare packages. Filter by destination (name of a place or country), by kind, or by exact ids. Show only what answers the question: for 'the cheapest' set cheapestOnly; for one named package pass its id.",
       inputSchema: z.object({
         destination: z.string().optional().describe("A place or country the user named, e.g. 'Dubai', 'Thailand'."),
         kind: z.enum(["tandem", "course"]).optional().describe("tandem = first jump with an instructor; course = learn to jump solo."),
         ids: z.array(ExperienceSlug).optional().describe("Show exactly these experiences."),
+        cheapestOnly: z
+          .boolean()
+          .optional()
+          .describe("true when the user asks for the cheapest: shows only the lowest-priced experience (one per currency)."),
       }),
-      execute: async ({ destination, kind, ids }) => findExperiences({ destination, kind, slugs: ids }),
+      execute: async ({ destination, kind, ids, cheapestOnly }) => findExperiences({ destination, kind, slugs: ids, cheapestOnly }),
       toModelOutput: ({ output }) =>
         json({
           shownToUserAsCards: output.experiences.length,
-          replyRule: "The user can see every option, price and inclusion on the cards. Reply with one short sentence and ask what they want next. Do not list prices or inclusions.",
+          replyRule:
+            "The user can see every option, price and inclusion on the cards. Reply with one short sentence and ask what they want next. Do not list prices or inclusions. If the user asked for a price, copy the price string exactly as given (e.g. '฿9,500', never '9,500 THB' or '$9,500').",
           experiences: output.experiences.map(brief),
           note: output.note,
         }),
@@ -82,7 +87,7 @@ export function createTools(now = new Date()) {
       toModelOutput: ({ output }) =>
         json(
           output.found
-            ? { ...brief(output), intro: output.intro, included: output.included, itinerary: output.itinerary, faqs: output.faqs, siteRules: output.siteRules, siteRulesNote: "Terms that apply to every jump. If they differ from this package's FAQs, say what each says and offer a person." }
+            ? { ...brief(output), intro: output.intro, included: output.included, itinerary: output.itinerary, faqs: output.faqs, ageLimit: output.ageLimit, weightLimit: output.weightLimit, siteRules: output.siteRules, siteRulesNote: "Terms that apply to every jump. For age use ageLimit and for weight use weightLimit (they already account for the Terms). For anything else where the Terms and this package's FAQs differ, say both and call requestHuman." }
             : output,
         ),
     }),
@@ -162,7 +167,14 @@ export function createTools(now = new Date()) {
         topic: z.string().max(300).describe("One line on what the user needs help with, for the person calling back."),
       }),
       execute: async ({ reason, topic }) => ({ shown: true, reason, topic }),
-      toModelOutput: () => json({ callBackFormShown: true, saved: false, nextStep: "The user leaves their number on the card. Don't ask for it in chat." }),
+      toModelOutput: () =>
+        json({
+          callBackFormShown: true,
+          sent: false,
+          nobodyContactedYet: true,
+          nextStep:
+            "Nothing has been sent. Tell the user to leave their number in the form below and press Call me back, and we'll call them. Never say you contacted, reached out to or notified anyone. Don't ask for the number in chat.",
+        }),
     }),
   };
 }

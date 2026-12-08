@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AVAILABILITY_OFFER, BOOKING_CLAIM, LEAKED_TOOL_MARKUP, ungroundedClaims } from "./grounding";
+import { AVAILABILITY_OFFER, BOOKING_CLAIM, CONTACT_CLAIM, LEAKED_TOOL_MARKUP, ungroundedClaims } from "./grounding";
 
 describe("ungroundedClaims", () => {
   it("accepts prices as the site prints them, and real totals", () => {
@@ -56,6 +56,13 @@ describe("patterns", () => {
     // Found in the mic-button run: the team confirms, not the bot.
     expect(AVAILABILITY_OFFER.test("I'll send the request and the team will confirm the date on WhatsApp.")).toBe(false);
     expect(AVAILABILITY_OFFER.test("I'll send it and then I will confirm the date for you.")).toBe(true);
+  });
+  it("spots claims that someone was already contacted", () => {
+    expect(CONTACT_CLAIM.test("I've reached out to a person who will call you back.")).toBe(true);
+    expect(CONTACT_CLAIM.test("I have notified our team.")).toBe(true);
+    expect(CONTACT_CLAIM.test("Our team has been notified and will call you.")).toBe(true);
+    expect(CONTACT_CLAIM.test("Leave your number in the form below and we'll call you back.")).toBe(false);
+    expect(CONTACT_CLAIM.test("Fill in the form and a real person from our team will call you.")).toBe(false);
   });
   it("spots leaked tool markup", () => {
     expect(LEAKED_TOOL_MARKUP.test('<tool_call>{"name": "showExperiences"}</tool_call>')).toBe(true);

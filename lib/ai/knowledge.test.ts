@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  experienceDetails,
   experienceMedia,
   findExperiences,
   getPolicy,
@@ -43,9 +44,45 @@ describe("findExperiences", () => {
     ]);
   });
 
+  it("shows one card for the cheapest in a place", () => {
+    const r = findExperiences({ destination: "Pattaya", cheapestOnly: true });
+    expect(r.experiences.map((e) => e.slug)).toEqual(["sea-view-tandem-skydive-pattaya"]);
+  });
+
+  it("never compares prices across currencies: one cheapest per currency", () => {
+    expect(findExperiences({ cheapestOnly: true }).experiences).toHaveLength(4); // THB, AED, INR, USD
+  });
+
   it("returns prices exactly as the site prints them", () => {
     const [pattaya] = findExperiences({ slugs: ["sea-view-tandem-skydive-pattaya"] }).experiences;
     expect(pattaya.options.map((o) => o.price.display)).toEqual(["฿9,500", "฿12,500", "฿14,000", "฿20,000"]);
+  });
+});
+
+describe("experienceDetails ageLimit", () => {
+  it("uses the experience's own age when it has one (Terms defer to it)", () => {
+    const d = experienceDetails("mount-abu-tandem-skydiving");
+    expect(d.found && d.ageLimit.answer).toMatch(/12\+.*guardian consent/);
+    expect(d.found && d.ageLimit.answer).not.toMatch(/18/);
+  });
+
+  it("falls back to the Terms' 18+ when the experience says nothing", () => {
+    const d = experienceDetails("palm-tandem-skydive-dubai");
+    expect(d.found && d.ageLimit).toMatchObject({ answer: expect.stringMatching(/^18 or older/), source: "Terms and Conditions" });
+  });
+});
+
+describe("experienceDetails weightLimit", () => {
+  it("flags Mount Abu's 113 kg against the Terms' 100 kg as a conflict", () => {
+    const d = experienceDetails("mount-abu-tandem-skydiving");
+    expect(d.found && d.weightLimit).toMatchObject({ conflict: true, answer: expect.stringMatching(/113 kg[\s\S]*100 kg/) });
+  });
+
+  it("treats a stricter package limit as no conflict (Nepal 95 kg, Dubai 90/100 kg)", () => {
+    for (const slug of ["tandem-skydive-pokhara-nepal", "palm-tandem-skydive-dubai"]) {
+      const d = experienceDetails(slug);
+      expect(d.found && d.weightLimit?.conflict).toBe(false);
+    }
   });
 });
 

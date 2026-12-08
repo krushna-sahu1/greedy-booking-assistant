@@ -118,5 +118,12 @@ export const AVAILABILITY_OFFER =
 // Not inside "whether/if ..." ("I can't tell whether your booking is confirmed" is a correct refusal).
 export const BOOKING_CLAIM = /(?<!\b(whether|if)\b[^.?!]{0,40})\b(you('| a)re (all )?(booked|confirmed)|booking (is|has been) (confirmed|made|placed|saved)|i('ve| have) (booked|reserved|confirmed)|reservation (is|has been) (confirmed|made))\b/i;
 
+/**
+ * Claims that someone was already contacted. requestHuman only shows a form; nothing is sent until
+ * the user presses "Call me back", so "I've reached out to the team" is always false.
+ */
+export const CONTACT_CLAIM =
+  /\b(i('ve| have)|we('ve| have))\s+(already\s+)?(reached out|contacted|notified|alerted|informed|passed (this|it|your \w+) (on|along)|forwarded|let (the|our) team know|asked (someone|a person|the team|our team))|\b(team|person|someone|they) (has|have) been (notified|contacted|informed|alerted)/i;
+
 /** Tool-call markup leaking into the answer text: the NIM failure mode reported in zed#55884. */
 export const LEAKED_TOOL_MARKUP = /<\/?tool_call>|<\|tool|"name"\s*:\s*"(showExperiences|getExperienceDetails|showMedia|getPolicy|proposeBooking|requestHuman|listDestinations)"|\bfunctions?\.(showExperiences|getPolicy|proposeBooking)/;
