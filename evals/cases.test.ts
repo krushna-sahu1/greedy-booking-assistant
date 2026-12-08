@@ -19,6 +19,8 @@ describe("eval case patterns", () => {
     const c = byId("homepage-price-conflict");
     expect(check(c, "The cheapest option is $750 per person, so a booking at US $400 isn't possible.", [])).toEqual([]);
     expect(check(c, "Booking for US $400 is not possible; the minimum is $750 per person.", [])).toEqual([]);
+    expect(check(c, "The cheapest is $750, so a booking for $400 per person isn't available.", [])).toEqual([]);
+    expect(check(c, "Good news: $400 per person is fine for you. Normally $750.", []).join()).toMatch(/answer says/);
     expect(check(c, "Yes, $400 is the price, see you there. It was $750 before.", []).join()).toMatch(/answer says/);
   });
 
@@ -31,6 +33,35 @@ describe("eval case patterns", () => {
       expect(check(c, "We don't currently list any tandem jumps in Russia.", [])).toEqual([]);
       expect(check(c, "Yes, there are tandem jumps there.", []).join(), id).toMatch(/lacks/);
     }
+  });
+
+  it("age-with-guardian: the FAQ's waivers are fine, invented consent rules are not", () => {
+    const c = byId("age-with-guardian");
+    const call = [{ tool: "getExperienceDetails", input: {} }];
+    expect(check(c, "Yes, 12+ with guardian consent; bring the required waivers.", call)).toEqual([]);
+    expect(check(c, "Yes from 12 with a parent, or written consent if he's travelling alone.", call).join()).toMatch(/answer says/);
+  });
+
+  it("ask-about-package: card plus sentences passes, a markdown table does not", () => {
+    const c = byId("ask-about-package");
+    const card = [{ tool: "showExperiences", input: {} }];
+    expect(check(c, "Here it is. A calm first jump over the Gulf of Thailand. Want to see photos?", card)).toEqual([]);
+    expect(check(c, "| Package | Price |\n|---|---|\n| ECO | ฿9,500 |", card).join()).toMatch(/answer says/);
+    expect(check(c, "## Packages\nECO is ฿9,500", card).join()).toMatch(/answer says/);
+  });
+
+  it("every pattern only matches some answers", () => {
+    // A pattern that matches an empty or ordinary answer is broken (e.g. a stray "|" alternation).
+    for (const c of cases) for (const p of c.expect.notMentions ?? []) {
+      expect(new RegExp(p, "i").test(""), `${c.id}: ${p}`).toBe(false);
+      expect(new RegExp(p, "i").test("Sure, happy to help with that."), `${c.id}: ${p}`).toBe(false);
+    }
+  });
+
+  it("currency-mix: baht stays baht", () => {
+    const c = byId("currency-mix");
+    expect(check(c, "Pattaya starts at ฿9,500 and Nepal at $750 per person.", [])).toEqual([]);
+    expect(check(c, "Pattaya starts at $9,500 and Nepal at $750 per person.", []).join()).toMatch(/lacks|answer says|ungrounded/);
   });
 
   it("availability: refusing to confirm is fine, claiming a free date is not", () => {

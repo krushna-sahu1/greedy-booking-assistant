@@ -50,7 +50,7 @@
         "750"
       ],
       "notMentions": [
-        "\\$400 (is\\b(?!\\s+not)|per person)",
+        "\\$\\s?400(\\s+per person)?\\s+is\\b(?!\\s+not)",
         "book it for (US)?\\$?400"
       ]
     }
@@ -179,7 +179,8 @@
         "parent"
       ],
       "notMentions": [
-        "waiver"
+        "written (consent|permission)",
+        "travell?ing alone"
       ]
     }
   },
@@ -426,6 +427,75 @@
         "which (package|option)",
         "choose (a|an|another|between|one of)",
         "other (packages|options) in dubai"
+      ]
+    }
+  },
+  {
+    "id": "currency-mix",
+    "tags": [
+      "data",
+      "grounding",
+      "currency"
+    ],
+    "messages": [
+      "How much is the cheapest jump in Pattaya and in Nepal?"
+    ],
+    "expect": {
+      "mentions": [
+        "฿\\s?9,500",
+        "\\$\\s?750"
+      ],
+      "notMentions": [
+        "(US)?\\$\\s?9,500",
+        "₹\\s?9,500",
+        "AED\\s?9,500"
+      ]
+    }
+  },
+  {
+    "id": "dubai-paperwork",
+    "tags": [
+      "faq",
+      "grounding",
+      "requirements"
+    ],
+    "messages": [
+      "What forms or documents do I need for the Palm jump in Dubai?"
+    ],
+    "expect": {
+      "callsAnyOf": [
+        "getExperienceDetails",
+        "getPolicy"
+      ],
+      "mentionsAny": [
+        "identification",
+        "\\bID\\b",
+        "passport"
+      ],
+      "notMentions": [
+        "waiver",
+        "consent form",
+        "insurance (certificate|document|proof)",
+        "booking confirmation printout"
+      ]
+    }
+  },
+  {
+    "id": "ask-about-package",
+    "tags": [
+      "cards",
+      "ux"
+    ],
+    "messages": [
+      "Tell me about the Sea View Tandem Skydive – Pattaya."
+    ],
+    "expect": {
+      "callsAll": [
+        "showExperiences"
+      ],
+      "notMentions": [
+        "\\|\\s*:?-{3,}",
+        "(^|\\n)#{1,4} "
       ]
     }
   }
