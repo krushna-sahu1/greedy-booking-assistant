@@ -66,3 +66,10 @@ checked it and the fixes look good after the bakeoff finishes pick the model and
 ```text
 nice work. now create the github repo and push everything with the full commit history, then connect the vercel project to the github repo so every push updates the live site. u can use vercel mcp also commit my .env.example change. after that do the getPolicy switch, rerun the same evals and keep it only if the score is same or better, write the before and after numbers in decisions. and delete the 2 test bookings from supabase
 ```
+
+## 7 · 2026-12-08T09:32:27.423Z
+<!-- prompt-id: ae6193b7-6d8d-4800-8579-3e7cdce7b3f4 session: 71809260-dd7b-4dc3-a361-4e3a2774b089 source: hook -->
+
+```text
+yes fix the waiver. the bot should never add forms or documents or requirements that aren't in the data. also in one run it wrote the pattaya price as $9,500 instead of ฿9,500 so add a rule that prices always use the currency from the data. run the evals after to make sure both are fixed. then add two small features. first an "ask about this" button on the homepage package cards that opens the chat about that package. second after a booking request is sent show a "message us on whatsapp" button with the booking reference already filled in. check both on the live site
+```

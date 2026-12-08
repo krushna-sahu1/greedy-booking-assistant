@@ -89,6 +89,9 @@ younger ages with a guardian are set per experience, which is what Mount Abu's 1
 
 ## What's missing
 
+- The "Message us on WhatsApp" button after a booking request is built and tested but hidden on
+  the live site: greedyadventures.com does not publish its WhatsApp number, and we do not invent
+  one. Set `NEXT_PUBLIC_WHATSAPP_NUMBER` in Vercel to switch it on.
 - Real availability: their calendar loads it from a private API, so dates are requests that the
   team confirms on WhatsApp, as on their site.
 - Payments and booking management (their site takes payment at the dropzone).
