@@ -29,6 +29,11 @@ describe("withoutContactClaims", () => {
     expect(withoutContactClaims(text)).toBe(CALL_BACK_LINE);
   });
 
+  it("says it once even when the model's copy has a curly apostrophe (seen live)", () => {
+    const text = "There is a discrepancy. I'm calling a team member now.\n\nLeave your number in the form below and we’ll call you back.";
+    expect(withoutContactClaims(text)).toBe(`There is a discrepancy. ${CALL_BACK_LINE}`);
+  });
+
   it("does not touch a reply without a claim", () => {
     const text = "Your son can jump at 14 with a parent or guardian's consent.";
     expect(withoutContactClaims(text)).toBe(text);

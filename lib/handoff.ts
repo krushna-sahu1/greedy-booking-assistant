@@ -57,9 +57,13 @@ export function withoutContactClaims(text: string): string {
         .join(" "),
     )
     .join("\n");
-  // Don't say the call-back line twice if the model already wrote it.
-  const [before, ...after] = out.split(CALL_BACK_LINE);
-  const once = after.length ? before + CALL_BACK_LINE + after.join("") : out;
+  // Don't say the call-back line twice if the model already wrote it (with either apostrophe).
+  let seen = false;
+  const once = out.replace(/Leave your number in the form below and we['’]ll call you back\./g, (m) => {
+    if (seen) return "";
+    seen = true;
+    return m;
+  });
   return once
     .split("\n")
     .map((l) => l.replace(/[ \t]{2,}/g, " ").trim())
