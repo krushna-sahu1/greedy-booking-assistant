@@ -45,6 +45,9 @@ user ─▶ chat widget ─▶ /api/chat ─▶ model ─▶ tools (read-only lo
   `site.json`; a price sent by the browser is ignored.
 - **When unsure, a human.** `requestHuman` shows a call-back form. Model errors and rate limits
   show a friendly message with the same form.
+- **Speak instead of typing.** A mic button in the text box uses the browser's own speech
+  recognition (Web Speech API, free). Words appear in the text box as you speak; you still press
+  Send. Browsers without it (Firefox) get no button. See docs/DECISIONS.md #12.
 - **Theme.** Tokens are taken from their stylesheet (ink `#111`, line `#e7e7e7`, League Gothic
   headings, pill buttons). The homepage is rebuilt from the scraped data with their class names.
 
@@ -92,7 +95,9 @@ younger ages with a guardian are set per experience, which is what Mount Abu's 1
 - Real availability: their calendar loads it from a private API, so dates are requests that the
   team confirms on WhatsApp, as on their site.
 - Payments and booking management (their site takes payment at the dropzone).
-- Conversation history is not stored; a refresh starts a new chat.
+- Conversations are kept only in the visitor's browser (localStorage), not on the server.
+- Voice input depends on the browser: none in Firefox, and Chrome sends the audio to Google's
+  speech service. A self-hosted model (e.g. Whisper) would work everywhere but is not free to run.
 - **Rate limiting is in memory, per server instance.** `lib/rate-limit.ts` caps each IP (20 chat
   requests a minute, 5 bookings or call-backs per 10 minutes) to protect the free model credits,
   but on Vercel every function instance keeps its own counts and they reset on cold starts, so a

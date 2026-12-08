@@ -1,7 +1,7 @@
 "use client";
 
 import { useAISDKChat, useChatRuntime } from "@assistant-ui/ai-sdk";
-import { AssistantRuntimeProvider } from "@assistant-ui/react";
+import { AssistantRuntimeProvider, WebSpeechDictationAdapter } from "@assistant-ui/react";
 import { ChatCircleDots, X } from "@phosphor-icons/react";
 import { DefaultChatTransport } from "ai";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -54,7 +54,9 @@ function Chat({ onNewChat }: { onNewChat: () => void }) {
       }),
     [],
   );
-  const runtime = useChatRuntime({ transport, messages: stored.messages });
+  // The mic button: browser speech recognition only (free). No adapter in Firefox, so no button.
+  const [dictation] = useState(() => (WebSpeechDictationAdapter.isSupported() ? new WebSpeechDictationAdapter() : undefined));
+  const runtime = useChatRuntime({ transport, messages: stored.messages, adapters: dictation ? { dictation } : undefined });
 
   const send = useCallback((text: string) => runtime.thread.append(text), [runtime]);
   const context = useMemo<ChatContextValue>(() => ({ send, addBookingId }), [send]);

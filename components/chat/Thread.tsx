@@ -11,6 +11,8 @@ import { PackageCards } from "./cards/PackageCards";
 import { Sources } from "./cards/Sources";
 import { ToolStatus } from "./cards/ToolStatus";
 import { useChat } from "./ChatContext";
+import { ComposerNote } from "./ComposerNote";
+import { MicButton } from "./MicButton";
 import { errorCode, friendlyError } from "./errors";
 import { Markdown } from "./Markdown";
 
@@ -117,11 +119,12 @@ export function Thread() {
       <ComposerPrimitive.Root className="gc-composer">
         <div className="gc-composer-row">
           <ComposerPrimitive.Input className="gc-input" placeholder="Ask about jumps, prices, dates…" rows={1} autoFocus aria-label="Message" />
+          <MicButton />
           <ComposerPrimitive.Send className="gc-send" aria-label="Send">
             <ArrowUp weight="bold" />
           </ComposerPrimitive.Send>
         </div>
-        <p className="gc-fine">Answers come from greedyadventures.com. Bookings are requests we confirm on WhatsApp.</p>
+        <ComposerNote />
       </ComposerPrimitive.Root>
     </ThreadPrimitive.Root>
   );

@@ -80,6 +80,19 @@
 .gc-send svg { width: 18px; height: 18px; }
 .gc-fine { margin-top: 7px; text-align: center; font-size: 11.5px; color: var(--ga-muted-2); }
 
+/* Mic: outlined next to the black Send; turns solid black with a stop square while listening. */
+.gc-mic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink); transition: border-color .2s, background .2s, color .2s; }
+.gc-mic:hover { border-color: var(--ink); }
+.gc-mic svg { width: 19px; height: 19px; }
+.gc-mic.is-listening { background: #111; border-color: #111; color: #fff; }
+.gc-mic.is-listening svg { width: 14px; height: 14px; }
+.gc-composer-row:has(.is-listening) { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.gc-listening { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12.5px; font-weight: 500; color: var(--ink); }
+.gc-rec { width: 8px; height: 8px; border-radius: 50%; background: #dc2626; animation: gc-rec 1.4s infinite ease-in-out; }
+@keyframes gc-rec { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .gc-rec { animation: none; } }
+.gc-mic-error { color: var(--ink-2); }
+
 /* ---------- cards: shared ---------- */
 .gc-card { border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
 .gc-card-body { padding: 14px 16px 16px; }

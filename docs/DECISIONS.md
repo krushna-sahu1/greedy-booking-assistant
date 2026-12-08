@@ -100,3 +100,13 @@ re-scored with identical checks (`npm run eval:rescore`) after two checker bugs 
 comparison were fixed ("I can't confirm" read as an offer; "No ... currently listed" not
 accepted as a no). The "waiver" phrase also appeared once with the old search (first bake-off),
 but it showed up in both getPolicy runs: it is the next thing to fix.
+
+## 12. Voice input with the browser's speech recognition
+The user asked for a mic button that is free, fills the text box and never sends by itself.
+assistant-ui ships a `WebSpeechDictationAdapter` and `ComposerPrimitive.Dictate`/`StopDictation`,
+so the button is about 25 lines on top of the Web Speech API; interim words go straight into the
+text box and the library never submits. Paid speech-to-text (Whisper API, Deepgram) or a hosted
+open model would work in every browser but costs money or a server, which the brief rules out.
+**Trade-offs:** Firefox has no Web Speech recognition, so the button is hidden there (the adapter
+is only created when `isSupported()`); Chrome and Edge send the audio to their vendor's speech
+service. A refused microphone shows a one-line note instead of failing silently.
