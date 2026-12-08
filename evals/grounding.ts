@@ -35,8 +35,11 @@ function measureInData(n: string, unit: string): boolean {
   const family = UNIT_FAMILIES.find((f) => f.includes(u)) ?? [u];
   const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const units = family.map(esc).join("|");
-  // number then unit ("100 kg"), or unit then number ("BMI 30").
-  return new RegExp(`(^|[^\\d.])${esc(n)}\\s?(${units})(?![a-z])|(${units})\\s?(of\\s)?${esc(n)}(?![\\d])`).test(text);
+  // number then unit ("100 kg"), a range ending in the unit ("105–113 kg" covers 105 kg), or
+  // unit then number ("BMI 30").
+  // Not for percentages: "10% off" must not pass because the data has a range like "10–20%".
+  const range = family.includes("%") ? "" : "(\\s?[-–—]\\s?\\d[\\d.]*)?";
+  return new RegExp(`(^|[^\\d.])${esc(n)}${range}\\s?(${units})(?![a-z])|(${units})\\s?(of\\s)?${esc(n)}(?![\\d])`).test(text);
 }
 
 const allowedMoney = new Set<string>();
@@ -64,6 +67,7 @@ const CURRENCY: Array<[RegExp, string]> = [
 export function normalize(text: string): string {
   return text
     .replace(/[\u00a0\u202f\u2007\u2009\u200a]/g, " ")
+    .replace(/\b(\d{1,3}) (\d{3})\b/g, "$1,$2") // "13 000 ft" written with a space separator
     .replace(/[\u2010\u2011\u2012\u2013\u2014]/g, "-")
     .replace(/[\u2018\u2019\u02bc]/g, "'")
     .replace(/[\u201c\u201d]/g, '"')

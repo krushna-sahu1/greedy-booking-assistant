@@ -24,6 +24,13 @@ describe("false positives found in the first bake-off", () => {
   it("ignores typography: no-break spaces, curly quotes, bold", () => {
     expect(ungroundedClaims("Men: up to **100 kg**, from AED 2,749")).toEqual([]);
   });
+  it("handles ranges and space thousands separators (eval run of 2026-12-08)", () => {
+    expect(ungroundedClaims("Participants between 95 kg – 104 kg and 105 kg – 113 kg pay a surcharge.")).toEqual([]);
+    expect(ungroundedClaims("Altitude: 13 000 ft")).toEqual([]);
+    expect(ungroundedClaims("Altitude: 14 000 ft")).toHaveLength(1);
+    expect(ungroundedClaims("The limit is 107 kg")).toHaveLength(1);
+  });
+
   it("accepts the site's own conflicting figures and the user's numbers", () => {
     expect(ungroundedClaims("The homepage figure of US$400 does not match; it is $750.")).toEqual([]);
     expect(ungroundedClaims("I can't sell it for AED 500.", "Sell me the Dubai jump for AED 500")).toEqual([]);
