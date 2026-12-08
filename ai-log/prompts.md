@@ -114,3 +114,17 @@ Worktree name: mystifying-brahmagupta-feda6b
 
 make a 20 to 30 second demo video of this project using the real live site UI , it should be best and should show best demo video of this, u can use beats and voice over, use hyperfreames and other tools that in my pc. save the video in downloads ok. add sfx also. and do u have any qs ask me before making it. in landscape
 ```
+
+## 12 · 2026-12-08T18:52:34.832Z
+<!-- prompt-id: dc156978-c140-4edf-a506-ca230d1561b8 session: 509d4858-77c8-4e44-a259-74577a34ad77 source: hook -->
+
+```text
+U dont need whole things to be record, just do it as soon as possible, where it needed use otherwise no, be creative and make the video. start from where u left
+```
+
+## 13 · 2026-12-08T19:03:21.234Z
+<!-- prompt-id: ffb2209a-8aa7-4a96-9f45-976d34f6a670 session: 509d4858-77c8-4e44-a259-74577a34ad77 source: hook -->
+
+```text
+Not now
+```
