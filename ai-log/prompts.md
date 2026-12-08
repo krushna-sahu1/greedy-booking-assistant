@@ -128,3 +128,10 @@ U dont need whole things to be record, just do it as soon as possible, where it 
 ```text
 Not now
 ```
+
+## 14 · 2026-12-08T19:33:32.095Z
+<!-- prompt-id: 43ef2249-4ef4-4a3e-b95e-dc28982d70fe session: 71809260-dd7b-4dc3-a361-4e3a2774b089 source: hook -->
+
+```text
+quick fix only, dont run the full evals. on the live site i asked "i weigh 105 kg, can i do the mount abu jump? and my son is 14, can he come too?" and the bot said "I'm calling a team member now, the call back form will appear below" but no form showed. fix it in code: if the reply promises a person or call back and requestHuman was not called, show the call back form anyway, and the bot must never say it is calling or contacted someone. also dont show raw markdown like --- or *( )*. run only the unit tests, push, and test this one question on the live site. btw i already commit to readme , so do git pull also
+```
