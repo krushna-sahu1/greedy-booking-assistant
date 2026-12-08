@@ -100,3 +100,17 @@ the sign in button goes to the real greedyadventures.com, make it not clickable.
 ```text
 make the cursor a pointer hand on everything clickable, like the original site does: buttons, cards, chips, links, and everything in the chat panel. thats it, and push the code.
 ```
+
+## 11 · 2026-12-08T18:31:14.165Z
+<!-- prompt-id: c0f5131c-8bed-4488-abd6-c0c19f489ea6 session: 509d4858-77c8-4e44-a259-74577a34ad77 source: hook -->
+
+```text
+<system-reminder>
+You are operating in a git worktree.
+Worktree path: E:\greedy-booking-assistant\.claude\worktrees\mystifying-brahmagupta-feda6b
+Worktree name: mystifying-brahmagupta-feda6b
+</system-reminder>
+
+
+make a 20 to 30 second demo video of this project using the real live site UI , it should be best and should show best demo video of this, u can use beats and voice over, use hyperfreames and other tools that in my pc. save the video in downloads ok. add sfx also. and do u have any qs ask me before making it. in landscape
+```
