@@ -108,6 +108,11 @@
 .gc-packages::-webkit-scrollbar { display: none; }
 .gc-packages.is-single { grid-auto-columns: 100%; }
 .gc-package { scroll-snap-align: start; display: flex; flex-direction: column; }
+/* Phones: one column. A side-scrolling row is as tall as its tallest card, which left a big empty
+   gap under the shorter ones (a 4-package card is ~940px, a course ~500px). */
+@media (max-width: 639px) {
+  .gc-packages { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; scroll-snap-type: none; margin: 0; padding: 0; }
+}
 .gc-package-img { position: relative; aspect-ratio: 16 / 10; background: var(--mist); }
 .gc-package-img img { object-fit: cover; }
 .gc-tag { position: absolute; top: 10px; left: 10px; padding: 6px 10px; border-radius: 8px; background: #fff; font-size: 12.5px; font-weight: 600; line-height: 1; box-shadow: 0 4px 12px -4px #00000040; }
