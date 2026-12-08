@@ -73,3 +73,10 @@ nice work. now create the github repo and push everything with the full commit h
 ```text
 yes fix the waiver. the bot should never add forms or documents or requirements that aren't in the data. also in one run it wrote the pattaya price as $9,500 instead of ฿9,500 so add a rule that prices always use the currency from the data. run the evals after to make sure both are fixed. then add two small features. first an "ask about this" button on the homepage package cards that opens the chat about that package. second after a booking request is sent show a "message us on whatsapp" button with the booking reference already filled in. check both on the live site
 ```
+
+## 8 · 2026-12-08T09:58:43.616Z
+<!-- prompt-id: 4edfb77e-06df-4a4b-96be-a6552ae0d4a3 session: 71809260-dd7b-4dc3-a361-4e3a2774b089 source: hook -->
+
+```text
+since the site doesn't have a whatsapp number take the whatsapp feature out completely, the code, the env var and anything about it in the docs. after that add one last feature: a mic button in the chat input so people can speak instead of typing using the browser's built in speech recognition and nothing paid. what they say fills the text box and they press send themselves. hide the button in browsers that don't support it like firefox, make it obvious when it's listening and keep it matching the site's design with no sparkle icons. then test it in the browser, run the evals and tests, push to github so vercel deploys and let me know once the live site has everything
+```
