@@ -98,6 +98,17 @@
   }
 }
 
+/* Button colours from the site (.btn-white, .btn-dark, .btn-light). Global because both the
+   homepage and the chat cards use them; they used to live in site.css, which the chat could not
+   rely on. */
+@layer components {
+  .btn-white { color: var(--ink); background: #fff; }
+  .btn-dark { color: #fff; background: var(--dark); }
+  .btn-dark:hover { background: #000; }
+  .btn-light { color: var(--ink); background: #fff; border: 1px solid var(--line); }
+  .btn-light:hover { border-color: var(--ink); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
